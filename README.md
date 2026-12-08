@@ -2,7 +2,7 @@
 
 An independent intellectual publication by Khalid Saqr. Markdown is authoritative; the compiler creates static HTML and a deterministic publication manifest. No database, API account, CMS or JavaScript is required for reading.
 
-**Status:** Pass 1/3, review-only. No authored articles are included. The Pages release gate is closed; this repository does not deploy yet.
+**Status:** Passes 1–2/3, review-only. No authored articles are included. The Pages release gate is closed; this repository does not deploy yet.
 
 ## Publish an article
 
@@ -36,10 +36,11 @@ Local cross-article links may use `../other-slug/`; fragment links use `#heading
 
 ## Local build and preview
 
-Requires Python 3.11+ and Pandoc (tested locally with 3.1.11.1; CI uses Ubuntu 24.04 system Pandoc).
+Requires Python 3.11+, Pandoc, librsvg2-bin, poppler-utils, DejaVu/Noto fonts, and Chromium through Playwright. The repository CI installs these dependencies.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m playwright install chromium
 python -m unittest discover -s tests -p 'test_*.py' -v
 python engine/build.py
 python engine/build.py --source tests/fixtures --preview --out preview
@@ -59,3 +60,25 @@ The independent repository is `khalid-saqr/cerebro`. The proposed Pages address 
 - Pass 3: full accessibility and crawler checks, release and live qualification, legacy URL migration as a separate operation. Search-engine and Google Scholar inclusion are external outcomes; do not present indexing guarantees.
 
 Source ownership: articles remain author-authored, with no automated rewriting or generated references. Test fixtures are not authored publications. No blanket licence is asserted for future article content.
+
+## Pass 2 — scholarly and semantic publishing
+
+Every published Markdown file generates HTML, native MathML, a stable record ID and hash, an exact Markdown copy, BibTeX, RIS, JSON-LD, a publication record and unique raster editorial images. The index, subject directory, scholarly directory, global JSON-LD, RSS, sitemap and llms.txt are rebuilt automatically. The sitemap is empty until the release gate opens. Preview content has reserved example.invalid semantic URLs, a synthetic author, no canonical links, and noindex; the release is not deployed. Preview manifests retain the stable intended production IDs for CI revision protection.
+
+The following optional field generates visible, author-supplied references and matching citation metadata. Do not repeat the same reference section in the Markdown body if using this field. References are syntax-checked, not independently verified or invented:
+
+```yaml
+references:
+  - text: "Complete bibliographic reference supplied by the author."
+    doi: "10.xxxx/example"  # Replace with an actual registered DOI, or omit.
+  - text: "Another source supplied by the author."
+    url: "https://example.org/source"
+```
+
+The placeholder DOI is intentionally invalid. Do not use it in an actual article. DOI assignment for Cerebro works is not automatic; a legitimate externally registered DOI must be separately reconciled before adding it to publication metadata. The permanent UUID is a local identifier, not an SII or DOI.
+
+Exact matches between declared topics and the reviewed registry at `data/semantic-registry.json` generate labelled contextual reading links to the author’s website and VascuQuest. Shared topics connect up to six relevant Cerebro articles; no link is described as a citation or validation unless actually authored as such. The registry preserves the canonical Person identifier and existing external entity IDs. No external repository is edited by this build. New registry mappings require explicit review; no LLM or external API.
+
+Working papers, technical reports and preprints require an author-written abstract. They alone receive scholarly Highwire metadata and a searchable PDF in the same article directory. PDFs are printed from the actual manuscript with native mathematical markup, local figure bytes, author information, visible abstract and bibliography; metadata is normalised and file size/extractable text checked. General essays receive BlogPosting rather than ScholarlyArticle. The scholarly directory is a dedicated discovery route, not a guarantee of inclusion. Cerebro is an independent publication, not a peer-reviewed journal. Google Scholar may evaluate the overall site’s scholarly suitability; final acceptance and ranking are external. See [Google Scholar inclusion guidelines](https://scholar.google.com/intl/en/scholar/inclusion.html) and [Google article markup](https://developers.google.com/search/docs/appearance/structured-data/article).
+
+No article, DOI or citation is fabricated. Pass 3 will qualify accessibility, final release and deployed crawling, clean up the root placeholder, and coordinate cross-site discovery links as authorised.

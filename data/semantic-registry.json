@@ -1,0 +1,230 @@
+{
+  "author": {
+    "@id": "https://khalid-saqr.github.io/#khalid-saqr",
+    "@type": "Person",
+    "name": "Khalid Saqr",
+    "url": "https://khalid-saqr.github.io/biography/",
+    "alternateName": [
+      "Khalid M. Saqr",
+      "Khaled Saqr",
+      "K. Saqr",
+      "K.M. Saqr",
+      "خالد صقر"
+    ],
+    "sameAs": [
+      "https://github.com/khalid-saqr",
+      "https://orcid.org/0000-0002-3058-2705",
+      "https://scholar.google.com/citations?hl=en&user=uE0_tFwAAAAJ&view_op=list_works&sortby=pubdate",
+      "https://www.scopus.com/authid/detail.uri?authorId=23567148300",
+      "https://www.researchgate.net/profile/Khalid-Saqr",
+      "https://www.linkedin.com/in/khalidsaqr",
+      "https://www.amazon.com/stores/Khalid-Saqr/author/B0BQH9115V",
+      "https://aasciences.africa/affiliates/54",
+      "https://loop.frontiersin.org/people/1114718/overview"
+    ],
+    "identifier": [
+      {
+        "@type": "PropertyValue",
+        "propertyID": "ORCID",
+        "value": "0000-0002-3058-2705",
+        "url": "https://orcid.org/0000-0002-3058-2705"
+      },
+      {
+        "@type": "PropertyValue",
+        "propertyID": "Google Scholar author ID",
+        "value": "uE0_tFwAAAAJ"
+      },
+      {
+        "@type": "PropertyValue",
+        "propertyID": "Scopus Author ID",
+        "value": "23567148300"
+      },
+      {
+        "@type": "PropertyValue",
+        "propertyID": "Amazon Author ID",
+        "value": "B0BQH9115V"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "repository": "khalid-saqr/khalid-saqr.github.io",
+      "commit": "06197de5ce9d8fa25f439c6f6ed9a75269eaa930",
+      "file": "data/person.schema.json"
+    },
+    {
+      "repository": "KNOWDYN/VascuQuest",
+      "commit": "44eed006857562c248abca46fb9cbcaad2ca7518",
+      "file": "site/knowledge-graph.jsonld"
+    }
+  ],
+  "mappings": [
+    {
+      "topics": [
+        "Womersley flow"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/knowledge/womersley-flow/#page",
+          "@type": "WebPage",
+          "name": "What is Womersley flow?",
+          "url": "https://khalid-saqr.github.io/knowledge/womersley-flow/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#page-cardioacoustics",
+          "@type": "WebPage",
+          "name": "Cardioacoustics: arterial frequency response and endothelial loading",
+          "url": "https://knowdyn.github.io/VascuQuest/cardioacoustics/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#page-spectral-analysis",
+          "@type": "WebPage",
+          "name": "Spectral and wave analysis: arterial haemodynamic signals",
+          "url": "https://knowdyn.github.io/VascuQuest/spectral-analysis/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#software",
+          "@type": "SoftwareApplication",
+          "name": "VascuQuest",
+          "url": "https://knowdyn.github.io/VascuQuest/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Model validity",
+        "Model validation",
+        "Scientific integrity",
+        "Reproducibility"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/connections/model-validity/#page",
+          "@type": "WebPage",
+          "name": "Model validation: why accurate simulations and AI answers can still be wrong",
+          "url": "https://khalid-saqr.github.io/connections/model-validity/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#page-scientific-integrity",
+          "@type": "WebPage",
+          "name": "Scientific integrity: provenance, evidence and limitations",
+          "url": "https://knowdyn.github.io/VascuQuest/scientific-integrity/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#software",
+          "@type": "SoftwareApplication",
+          "name": "VascuQuest",
+          "url": "https://knowdyn.github.io/VascuQuest/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Arterial flow physics",
+        "Vascular mechanics",
+        "Haemodynamics",
+        "Hemodynamics",
+        "Neurovascular haemodynamics"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/knowledge/arterial-flow-physics/#page",
+          "@type": "WebPage",
+          "name": "Arterial flow physics: pulsation, turbulence and vascular mechanobiology",
+          "url": "https://khalid-saqr.github.io/knowledge/arterial-flow-physics/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#page-vascular-mechanics",
+          "@type": "WebPage",
+          "name": "Vascular mechanics: arterial stiffness and pressure–area analysis",
+          "url": "https://knowdyn.github.io/VascuQuest/vascular-mechanics/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#page-kinematics",
+          "@type": "WebPage",
+          "name": "Exact vascular kinematics: axisymmetric velocity and vorticity",
+          "url": "https://knowdyn.github.io/VascuQuest/kinematics/"
+        },
+        {
+          "@id": "https://knowdyn.github.io/VascuQuest/#software",
+          "@type": "SoftwareApplication",
+          "name": "VascuQuest",
+          "url": "https://knowdyn.github.io/VascuQuest/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Blood flow turbulence",
+        "Blood flow",
+        "Turbulence"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/knowledge/blood-flow-turbulence/#page",
+          "@type": "WebPage",
+          "name": "Is blood flow laminar or turbulent?",
+          "url": "https://khalid-saqr.github.io/knowledge/blood-flow-turbulence/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Artificial intelligence",
+        "AI and critical thinking",
+        "Critical thinking"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/knowledge/ai-and-critical-thinking/#page",
+          "@type": "WebPage",
+          "name": "AI and critical thinking: how to use AI without losing your ability to think",
+          "url": "https://khalid-saqr.github.io/knowledge/ai-and-critical-thinking/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Financial mechanics",
+        "Market liquidity",
+        "Liquidity"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/connections/liquidity-and-fluid-flow/#page",
+          "@type": "WebPage",
+          "name": "Why does market liquidity disappear? The mechanics of a liquidity crisis",
+          "url": "https://khalid-saqr.github.io/connections/liquidity-and-fluid-flow/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Knowledge capital",
+        "Intellectual property"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/connections/knowledge-capital-ip/#page",
+          "@type": "WebPage",
+          "name": "Research commercialisation: how scientific ideas become economic value",
+          "url": "https://khalid-saqr.github.io/connections/knowledge-capital-ip/"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Scientific paradigm shifts",
+        "Philosophy of science"
+      ],
+      "resources": [
+        {
+          "@id": "https://khalid-saqr.github.io/connections/scientific-paradigm-shifts/#page",
+          "@type": "WebPage",
+          "name": "What is a scientific paradigm shift? Thomas Kuhn, anomalies and evidence",
+          "url": "https://khalid-saqr.github.io/connections/scientific-paradigm-shifts/"
+        }
+      ]
+    }
+  ]
+}

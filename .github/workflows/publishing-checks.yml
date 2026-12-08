@@ -23,11 +23,11 @@ jobs:
       - name: Install compiler and qualification dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes pandoc
-          python -m pip install -r requirements.txt playwright==1.57.0
+          sudo apt-get install --yes pandoc librsvg2-bin poppler-utils fonts-dejavu-core fonts-noto-core
+          python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
       - name: Confirm release gate remains closed
-        run: python -c 'import json; assert json.load(open("site.json"))["release_enabled"] is False, "Pass 1 cannot enable public release"'
+        run: python -c 'import json; assert json.load(open("site.json"))["release_enabled"] is False, "Pass 2 cannot enable public release"'
       - name: Compiler tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Guard existing publication identities
@@ -44,6 +44,8 @@ jobs:
           fi
       - name: Build explicitly nonpublic qualification fixtures
         run: python engine/build.py --source tests/fixtures --preview --out preview
+      - name: Inspect scholarly and semantic artifacts
+        run: python tests/check_semantic.py preview dist
       - name: Browser qualification over HTTP
         run: python tests/check_browser.py preview "$RUNNER_TEMP/cerebro-browser"
       - name: Preserve qualification evidence
@@ -53,6 +55,20 @@ jobs:
           name: cerebro-qualification-evidence
           path: ${{ runner.temp }}/cerebro-browser
           if-no-files-found: ignore
+      - name: Preserve scholarly test PDFs and graph evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-semantic-evidence
+          path: |
+            preview/knowledge-graph.jsonld
+            preview/publications.json
+            preview/articles/*/article.pdf
+            preview/articles/*/article.jsonld
+            preview/articles/*/citation.bib
+            preview/articles/*/citation.ris
+            preview/articles/*/images/social.png
+            preview/sitemap.xml
+            preview/feed.xml
       - name: Preserve reviewed publication build (not deployed)
         uses: actions/upload-artifact@v4
         with:

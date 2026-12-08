@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cerebro Pass 1: deterministic, fail-closed static editorial compiler."""
+"""Cerebro Passes 1–2: deterministic, fail-closed static editorial compiler."""
 from __future__ import annotations
 import argparse
 from datetime import date
@@ -16,12 +16,16 @@ import uuid
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
+try:
+    from . import semantic as sem
+except ImportError:
+    import semantic as sem
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 KINDS = {"essay", "fragment", "analysis", "scientific-inquiry", "working-paper", "technical-report", "preprint"}
 SCHOLARLY = {"working-paper", "technical-report", "preprint"}
-FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language"}
+FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references"}
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 class BuildError(ValueError): pass
@@ -72,6 +76,7 @@ def parse(path):
     for field in ("description","abstract"):
         if field in meta: meta[field]=text(meta[field],field,300 if field=="description" else 3000)
     if meta["type"] in SCHOLARLY and meta["status"]=="published" and not meta.get("abstract"): raise BuildError("Published scholarly works require an author-written abstract")
+    meta["references"] = sem.normalize_references(meta.get("references", []), text)
     if not m[2].strip(): raise BuildError("Empty article body")
     return meta,m[2],raw
 
@@ -174,7 +179,7 @@ def records(source,config,preview=False):
         stable=str(uuid.uuid5(uuid.NAMESPACE_URL,config["base_url"]+"articles/"+slug+"/"))
         fingerprint=hashlib.sha256(raw)
         for p,b in sorted(images.items()): fingerprint.update(p.encode()+b"\0"+b)
-        result.append(dict(meta,slug=slug,id=stable,url=config["base_url"]+"articles/"+slug+"/",description=desc,html=Markup(html),images=images,minutes=minutes,fingerprint=fingerprint.hexdigest(),preview=preview))
+        result.append(dict(meta,slug=slug,id=stable,url=config["base_url"]+"articles/"+slug+"/",description=desc,html=Markup(html),images=images,minutes=minutes,fingerprint=fingerprint.hexdigest(),preview=preview,raw=raw))
     return sorted(result,key=lambda r:(r["date"],r["slug"]),reverse=True)
 
 def manifest(records):
@@ -218,20 +223,30 @@ def check_links(stage):
 def build(source,out,preview=False,previous=None):
     config=json.loads((ROOT/"site.json").read_text()); articles=records(source,config,preview)
     if previous: protect(json.loads(previous.read_text()),manifest(articles))
+    context=sem.build_context(config,articles,preview)
     env=Environment(loader=FileSystemLoader(ROOT/"templates"),autoescape=select_autoescape(["html"]),undefined=StrictUndefined,trim_blocks=True,lstrip_blocks=True)
+    env.filters["json_script"]=lambda obj: Markup(sem.json_script(obj))
     out=out.resolve(); source=source.resolve()
     if out==ROOT or out==source or out in ROOT.parents or out in source.parents or source in out.parents: raise BuildError("Unsafe output directory")
     out.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cerebro-",dir=out.parent) as temp:
         stage=Path(temp)/"site"; stage.mkdir(); shutil.copytree(ROOT/"assets",stage/"assets")
-        shared=dict(site=config,preview=preview)
-        write(stage/"index.html",env.get_template("index.html").render(**shared,articles=articles,title="Cerebro — Thinking in public",description="An independent intellectual publication by Khalid Saqr.",prefix="",canonical=config["base_url"],lang="en"))
+        shared=dict(site=config,preview=preview,context=context)
+        sem.raster((ROOT/"assets/field.svg").read_text(),stage/"assets/social.png",1200,630)
+        write(stage/"index.html",env.get_template("index.html").render(**shared,articles=articles,title="Cerebro — Thinking in public",description="An independent intellectual publication by Khalid Saqr.",prefix="",canonical=config["base_url"],lang="en",graph=context["home_graph"]))
+        write(stage/"scholarly/index.html",env.get_template("directory.html").render(**shared,articles=[a for a in articles if a["scholarly"]],title="Scholarly publications | Cerebro",description="Independent working papers, technical reports and preprints.",prefix="../",canonical=config["base_url"]+"scholarly/",lang="en",graph=context["scholarly_graph"],mode="scholarly"))
+        write(stage/"topics/index.html",env.get_template("directory.html").render(**shared,articles=articles,title="Subject index | Cerebro",description="Browse the publication record by explicitly declared subjects.",prefix="../",canonical=config["base_url"]+"topics/",lang="en",graph=context["topics_graph"],mode="topics"))
         for r in articles:
             folder=stage/"articles"/r["slug"]; folder.mkdir(parents=True)
-            write(folder/"signature.svg",art(r["id"]))
+            signature=art(r["id"])
+            write(folder/"signature.svg",signature)
+            sem.images(signature,folder)
+            sem.exports(r,folder,preview)
             for p,b in r["images"].items():
                 target=folder/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)
-            write(folder/"index.html",env.get_template("article.html").render(**shared,a=r,title=r["title"]+" | Cerebro",description=r["description"],prefix="../../",canonical=r["url"],lang=r["language"]))
+            write(folder/"index.html",env.get_template("article.html").render(**shared,a=r,title=r["title"]+" | Cerebro",description=r["description"],prefix="../../",canonical=r["url"],lang=r["language"],graph=r["graph"]))
+        sem.pdfs(env,articles,stage,preview)
+        sem.discovery(stage,config,articles,context,preview)
         write(stage/".nojekyll","")
         write(stage/"manifest.json",json.dumps(manifest(articles),ensure_ascii=False,indent=2,sort_keys=True)+"\n")
         check_links(stage)
