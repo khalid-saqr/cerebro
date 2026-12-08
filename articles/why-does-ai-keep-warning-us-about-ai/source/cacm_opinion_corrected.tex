@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\Urlmuskip=0mu plus 1mu\relax
+\usepackage{setspace}
+\usepackage{lineno}
+\singlespacing
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title{Why Does AI Keep Warning Us About AI?}
+\author{Khalid Saqr\\
+College of Engineering and Technology\\
+Arab Academy for Science, Technology and Maritime Transport\\
+Alexandria 1029, Egypt\\
+\href{mailto:k.saqr@aast.edu}{k.saqr@aast.edu}\\
+ORCID: \href{https://orcid.org/0000-0002-3058-2705}{0000-0002-3058-2705}}
+\date{}
+
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{quotation}
+  \raggedright
+  \noindent{\LARGE\bfseries \@title\par}
+  \vspace{1.25em}
+  \noindent{\large \@author\par}
+  \end{quotation}
+}
+\makeatother
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\begin{abstract}
+\noindent Frontier AI arrives with a warning label. Its developers promise sweeping economic change while warning that the technology may demand exceptional oversight. This Opinion weighs that rhetoric against systems' reliability in deployment and the returns they deliver after full costs. From recombinant-DNA governance to the financial cycles of technological revolutions, history shows how self-governance can address genuine risks while determining who writes the rules and bears their costs. Research links promotional language with startup financing; the effect of safety warnings on valuations remains untested. I propose tests for whether such rhetoric moves capital beyond what capability, deployment, and returns can explain.
+\end{abstract}
+
+\section*{A Warning Label on the Sales Pitch}
+
+Frontier AI now comes with two claims attached. It will change everything. It may endanger us. The same companies make both claims, sometimes in the same breath. Few industries ask the public to value a product for what it might become while warning us about what it might do.
+
+In January 2025, Sam Altman wrote that OpenAI was ``confident we know how to build AGI as we have traditionally understood it.''\cite{altman2025} A statement like that invites the public to imagine a technology of historic scale. Warnings of catastrophic risk deepen that image, conveying power beyond ordinary software. Warnings may be sincere. Their effects on expectations, investment, and public policy are empirical questions.
+
+\section*{Three Ledgers for AI}
+
+Here, ``AI'' means frontier generative large language models (LLMs), often combined with tools, retrieval, external memory, repeated inference, and agent orchestration. I confine the discussion to these models and the systems built around them; recommendation systems, image classifiers, and clustering algorithms fall outside its scope. ``Frontier'' describes the most capable general-purpose systems developed by leading laboratories. It carries no formal technical or legal status.
+
+Artificial general intelligence (AGI) and ``superintelligence'' remain moving targets with no agreed operational thresholds. Here, AGI describes claims of broad, transferable capability across domains. To judge those claims, keep three ledgers. Record what a system demonstrates under a specified test. Record how reliably the full system performs in less controlled work. Then count the returns after all the resources required to build, operate, and integrate it. Each ledger requires its own evidence.
+
+Books such as \textit{The AI Con}, \textit{Empire of AI}, and \textit{AI Snake Oil} have challenged inflated promises, examined concentrated power and costs, and shown how benchmark performance falls short of certifying systems for every real-world task.\cite{bender2025,hao2025,narayanan2024} Their arguments are essential context. My question is narrower and testable. Do warnings and claims of exceptional future capability shift investor expectations after independent performance, deployment reliability, revenues, and costs are taken into account?
+
+\section*{Warnings, Expectations, and Incentives}
+
+Any account of AI warnings as commercial theater has to contend with Geoffrey Hinton. He left Google in 2023 and said he wanted to speak about AI risks without weighing the effect on the company.\cite{hinton2023} His example shows that warnings can be sincere. It says little about how other speakers or investors behave.
+
+Lee Vinsel calls one danger ``criti-hype.'' Critics can repeat and amplify the industry's grandest claims even as they try to puncture them.\cite{vinsel2021} I take that caution seriously. Commercial incentives deserve scrutiny; motive and coordination require evidence.
+
+\section*{Regulation Is Also Market Design}
+
+AI's regulatory politics have a history. In 1975, researchers worried about recombinant-DNA experiments met at Asilomar and proposed voluntary safety guidelines. NIH oversight later formalized part of that self-governance process.\cite{berg1975} Debates over genetically modified crops unfolded differently across countries and drew in questions of public participation, trust, and who would receive the benefits or bear the risks.\cite{jasanoff2005} These episodes show how self-regulation can answer sincere uncertainty while deciding who gets a seat at the table.
+
+The terms ``post-normal science'' and ``wicked problems'' describe decisions made amid deep uncertainty, contested values, and high stakes.\cite{funtowicz1993,rittel1973} They fit AI governance because model performance is only part of the dispute. Public accountability, institutional trust, and the distribution of harm matter just as much.
+
+Political economy supplies another set of questions. Stigler studied how regulated industries can shape rules; Salop and Scheffman analyzed strategies that raise rivals' costs; Yandle described how moral advocates and commercial interests can back the same rule for different reasons.\cite{stigler1971,salop1983,yandle1983} These frameworks are diagnostic tools. They direct attention to who writes each rule, which competitors can afford to comply, and who ultimately bears the cost. Any claim that a particular AI rule was designed to exclude rivals requires evidence of its own.
+
+The money is flowing in more than one direction. Federal disclosures put Anthropic's first-quarter 2026 lobbying at about \$1.6 million and OpenAI's at about \$1 million.\cite{axios2026} Later that year, Reuters reported that OpenAI President Greg Brockman and his wife had personally contributed \$25 million to Leading the Future, which opposes rules it views as delaying or constraining AI development. Anthropic contributed at least \$40 million to Public First Action, which opposed federal preemption of state AI laws.\cite{reuters2026} These actors disagree over regulatory stringency and whether Washington or the states should set the rules. Their spending points to a shared interest in shaping the regulatory perimeter, even as they contest the content and jurisdiction of the rules.
+
+\section*{Benchmarks Measure Performance Under a Setup}
+
+The public sees a rising benchmark score and hears that intelligence is rising with it. The score answers a smaller question. An LLM's measured performance shifts with its training data, inference budget, prompt, tools, number of attempts, scaffolding, and scoring procedure. It records what the full setup accomplished under specified conditions. François Chollet makes a related point in his account of intelligence measurement. Task skill reflects prior data and experience as well as the ability to generalize to unfamiliar problems.\cite{chollet2019}
+
+Test provenance matters. Public questions or close variants can enter pretraining data, allowing memorization to inflate a score. OpenAI's GPT-4 report documented contamination checks and disclosed that some benchmark data appeared in training; later research found that contamination and its effects varied across datasets.\cite{gpt4report,li2024} Benchmarks remain useful when evaluators check for contamination, use private or newly constructed tests, and report tools and inference budgets.
+
+METR's 2026 report gives a concrete example. On a software-reimplementation benchmark, some agents completed tasks estimated to take people weeks. Those runs used roughly thirty times the inference compute METR typically allotted across its broader task suite. On open-ended challenge tasks, agents made serious judgment errors and failed several assignments. METR also cautioned that the challenge set was small and ad hoc, with no direct human baselines.\cite{metr2026} The results show real capability and real fragility. Task structure, verification, and resource budgets change what a system can deliver. The harder question is whether that capability holds up across open-ended assignments.
+
+\section*{Mathematics Raises the Stakes}
+
+Mathematics now sits at the center of AI's credibility test. In 2025, Google DeepMind reported that an advanced Gemini Deep Think system earned 35 of 42 points on the International Mathematical Olympiad (IMO), a gold-medal score officially graded and certified by IMO coordinators. OpenAI reported the same score for an experimental general-purpose reasoning model evaluated on those problems.\cite{deepmind2025,openaiimo2025} Both results mark substantial progress. IMO coordinators certified DeepMind's score; OpenAI reported its result from a company evaluation.
+
+In September 2026, OpenAI announced an AI-assisted construction concerning finite-time singularity in the three-dimensional Navier--Stokes equations. Its 165-page paper describes a system with roughly 10,000 concurrent agents. OpenAI reported 2.7 million agent messages and about 130 billion output tokens, followed by Lean formalization and verification.\cite{openains2026,openainsblog2026} On September 11, the Clay Mathematics Institute said the problem had ``apparently been settled'' and that evaluation would proceed deliberately. As of December 8, Clay's problem page still listed Navier--Stokes as active.\cite{clayns2026,claynsstatus2026} The episode shows what a large, organized system can help produce. Its scale is part of the finding. The result remains under mathematical scrutiny, and Clay has issued no prize decision.
+
+The Riemann hypothesis brings a further update. On November 20, 2026, mathematician Levent Alpöge announced a proof developed with Claude and released a Lean formalization. The Lean and Mathlib communities endorsed the formal verification the next day.\cite{alpoge2026,leanrh2026} On December 4, the Clay Institute called the announcement historically significant and said that achieving rigorous human understanding would be arduous. It reaffirmed that its evaluation process takes time.\cite{clayupdate2026} The result is extraordinary. It also puts several distinct achievements in view, from a formally checked proof to a human-readable account of its ideas, broad mathematical understanding, and the prize process.
+
+Mathematics remains a powerful test because problems can be stated precisely and answers checked. That very precision makes some mathematical tasks easier to search and verify than much of human work. In daily life, people face incomplete information, shifting goals, physical and social context, and consequences no score can capture. Landgrebe and Smith argue that such conditions impose important limits on machine intelligence; theirs is a strong position in an active debate.\cite{landgrebe2025} A mathematical breakthrough matters. Its implications for open-ended work still must be shown.
+
+Training data pose a separate question. Shumailov and colleagues demonstrated model collapse in particular settings involving recursive training on model-generated data, including losses in distributional coverage.\cite{shumailov2024} Their work warns against indiscriminate recycling of generated outputs. It leaves open how much independent, high-quality information future systems can draw on to sustain further gains.
+
+\section*{Useful Technology, Uncertain Valuation}
+
+Usefulness can grow faster than evidence for general intelligence. Tools, retrieval, larger inference budgets, verification, and workflow integration can turn a model into a valuable system. The larger claim is that it will autonomously replace broad classes of human cognition or generate discoveries across domains. Markets should price these possibilities separately, against the evidence for each.
+
+The bill matters. The International Energy Agency estimates that data-center electricity use reached about 485 terawatt-hours in 2025 and projects roughly 950 terawatt-hours by 2030 in its central scenario. AI-focused data centers account for a faster-growing share. The IEA also notes that energy use per AI task has fallen rapidly even as adoption and energy-intensive applications increase.\cite{iea2026} These figures cover data centers of every kind; AI is a growing share of the total. A serious return calculation must include chips, training and inference, infrastructure, human review, maintenance, and the cost of integrating systems into organizations.
+
+Steam power and electrification created immense value without being intelligent. AI can do the same. A technology can transform an economy and still be overpriced. Carlota Perez's account of technological revolutions describes financial bubbles during infrastructure buildout alongside durable value from later deployment.\cite{perez2002} The risk I want to test lies in the gap between today's returns from modular tasks and expectations of tomorrow's autonomous, general intelligence. Adoption could keep expanding while valuation multiples fall. Markets could reprice the promise even as the technology remains useful.
+
+Promotional language and financing do appear related. A 2025 study of 302 AI startups across 880 financing rounds found an inverted-U association between hype and resource mobilization. Moderate hype tracked with higher valuations; excessive hype could reduce them. Credibility and comprehensibility also shaped the relationship. The study examined startup rhetoric broadly, leaving the effect of safety warnings unmeasured.\cite{rady2025} Hinton's example remains a reminder that a warning can be sincere even as the surrounding narrative carries commercial weight.
+
+Here is the claim I want tested. Safety warnings, capability claims, regulation, and investment may reinforce one another in some settings. I advance that as a hypothesis about incentives. Any allegation of coordinated intent would require separate evidence. Researchers could compare dated warnings and capability claims with independent evaluations and later investment or valuation changes, while controlling for product releases, revenue, compute commitments, and market conditions. They could also compare compliance costs across firms of different sizes and measure whether rules improve safety, entrench incumbents, or accomplish both. A link that survives those tests would strengthen the hypothesis. One that disappears would weaken it.
+
+The next model will almost certainly improve at many tasks. The questions are how dependable it is beyond a benchmark, how much resource each improvement consumes, and whether customers' returns match the expectations attached to it. AI may become more useful faster than it becomes general. The tools may keep spreading. The premium attached to a much larger promise could still evaporate. That is the bubble test worth watching.
+
+\section*{Generative AI Use Disclosure}
+
+Generative AI tools assisted with literature discovery, source organization, and editorial revision of this manuscript. The author is responsible for evaluating these suggestions and for the final text.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{bender2025}
+E. M. Bender and A. Hanna. 2025. \textit{The AI Con: How to Fight Big Tech's Hype and Create the Future We Want}. HarperCollins. \url{https://www.penguin.co.uk/books/468070/the-ai-con-by-hanna-emily-m-bender-and-alex/9781529957327}. Accessed December 8, 2026.
+
+\bibitem{hao2025}
+K. Hao. 2025. \textit{Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI}. Penguin Press. \url{https://www.penguinrandomhouse.com/books/743569/empire-of-ai-by-karen-hao/9780593657508/}. Accessed December 8, 2026.
+
+\bibitem{narayanan2024}
+A. Narayanan and S. Kapoor. 2024. \textit{AI Snake Oil: What Artificial Intelligence Can Do, What It Can't, and How to Tell the Difference}. Princeton University Press. \url{https://press.princeton.edu/books/hardcover/9780691249131/ai-snake-oil}. Accessed December 8, 2026.
+
+\bibitem{altman2025}
+S. Altman. 2025. Reflections. January 2025. \url{https://blog.samaltman.com/reflections}. Accessed December 8, 2026.
+
+\bibitem{hinton2023}
+C. Metz. 2023. ``The Godfather of A.I.'' Leaves Google and Warns of Danger Ahead. \textit{The New York Times}, May 1, 2023. \url{https://www.nytimes.com/2023/05/01/technology/ai-google-chatbot-engineer-quits-hinton.html}. Accessed December 8, 2026.
+
+\bibitem{vinsel2021}
+L. Vinsel. 2021. You're Doing It Wrong: Notes on Criticism and Technology Hype. February 1, 2021. \url{https://sts-news.medium.com/youre-doing-it-wrong-notes-on-criticism-and-technology-hype-18b08b4307e5}. Accessed December 8, 2026.
+
+\bibitem{berg1975}
+P. Berg, D. Baltimore, S. Brenner, R. O. Roblin, and M. F. Singer. 1975. Summary statement of the Asilomar conference on recombinant DNA molecules. \textit{Science} 188, 4192 (June 6), 991--994. \url{https://doi.org/10.1126/science.1056638}. Accessed December 8, 2026.
+
+\bibitem{jasanoff2005}
+S. Jasanoff. 2005. \textit{Designs on Nature: Science and Democracy in Europe and the United States}. Princeton University Press.
+
+\bibitem{funtowicz1993}
+S. O. Funtowicz and J. R. Ravetz. 1993. Science for the post-normal age. \textit{Futures} 25, 7, 739--755. \url{https://doi.org/10.1016/0016-3287(93)90022-L}. Accessed December 8, 2026.
+
+\bibitem{rittel1973}
+H. W. J. Rittel and M. M. Webber. 1973. Dilemmas in a general theory of planning. \textit{Policy Sciences} 4, 2, 155--169. \url{https://doi.org/10.1007/BF01405730}. Accessed December 8, 2026.
+
+\bibitem{stigler1971}
+G. J. Stigler. 1971. The theory of economic regulation. \textit{The Bell Journal of Economics and Management Science} 2, 1, 3--21.
+
+\bibitem{salop1983}
+S. C. Salop and D. T. Scheffman. 1983. Raising rivals' costs. \textit{American Economic Review} 73, 2, 267--271.
+
+\bibitem{yandle1983}
+B. Yandle. 1983. Bootleggers and Baptists---The education of a regulatory economist. \textit{Regulation} 7, 3 (May/June), 12--16. \url{https://www.cato.org/sites/cato.org/files/serials/files/regulation/1983/5/v7n3-3.pdf}. Accessed December 8, 2026.
+
+\bibitem{axios2026}
+A. Gold. 2026. Anthropic outspends OpenAI in biggest-ever lobbying quarter. \textit{Axios}, April 21, 2026. \url{https://www.axios.com/2026/04/21/anthropic-outspends-openai-biggest-lobbying-quarter}. Accessed December 8, 2026.
+
+\bibitem{reuters2026}
+C. Rozen. 2026. OpenAI president urges AI safeguards as group he funds opposes regulation. \textit{Reuters}, October 21, 2026. \href{https://www.investing.com/news/economy-news/openai-president-urges-ai-safeguards-as-group-he-funds-opposes-regulation-4962263}{Reuters report}. Accessed December 8, 2026.
+
+\bibitem{chollet2019}
+F. Chollet. 2019. On the measure of intelligence. arXiv:1911.01547. \url{https://arxiv.org/abs/1911.01547}. Accessed December 8, 2026.
+
+\bibitem{gpt4report}
+OpenAI. 2023. GPT-4 technical report. arXiv:2303.08774. \url{https://cdn.openai.com/papers/gpt-4.pdf}. Accessed December 8, 2026.
+
+\bibitem{li2024}
+Y. Li, Y. Guo, F. Guerin, and C. Lin. 2024. An open-source data contamination report for large language models. In \textit{Findings of the Association for Computational Linguistics: EMNLP 2024}, 528--541. \url{https://doi.org/10.18653/v1/2024.findings-emnlp.30}. Accessed December 8, 2026.
+
+\bibitem{metr2026}
+A. Cotra et al. 2026. \textit{Frontier Risk Report (February to March 2026)}. METR, May 19, 2026. \url{https://metr.org/blog/2026-05-19-frontier-risk-report/}. Accessed December 8, 2026.
+
+\bibitem{deepmind2025}
+T. Luong and E. Lockhart. 2025. Advanced version of Gemini with Deep Think officially achieves gold-medal standard at the International Mathematical Olympiad. Google DeepMind, July 21, 2025. \href{https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/}{Google DeepMind announcement}. Accessed December 8, 2026.
+
+\bibitem{openaiimo2025}
+OpenAI. 2026. Our First Proof Submissions. February 20, 2026; reports OpenAI's July 2025 IMO result. \url{https://openai.com/index/first-proof-submissions/}. Accessed December 8, 2026.
+
+\bibitem{openains2026}
+OpenAI. 2026. Finite time blowup for Navier--Stokes. 165-page paper, September 8, 2026. \url{https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf}. Accessed December 8, 2026.
+
+\bibitem{openainsblog2026}
+OpenAI. 2026. On the Navier--Stokes Millennium Prize Problem. September 8, 2026. \url{https://openai.com/index/navier-stokes-solution/}. Accessed December 8, 2026.
+
+\bibitem{clayns2026}
+Clay Mathematics Institute. 2026. Navier--Stokes Announcement. September 11, 2026. \url{https://www.claymath.org/news/navier-stokes-announcement/}. Accessed December 8, 2026.
+
+\bibitem{claynsstatus2026}
+Clay Mathematics Institute. 2026. Navier--Stokes Equation, Millennium Prize Problems page. \url{https://www.claymath.org/millennium/navier-stokes-equation/}. Accessed December 8, 2026.
+
+\bibitem{alpoge2026}
+L. Alpöge. 2026. Note on the Riemann hypothesis and generalized Riemann hypothesis. November 20, 2026. \url{https://alpo.ge/remark.pdf}. Accessed December 8, 2026.
+
+\bibitem{leanrh2026}
+Lean FRO and Mathlib Initiative. 2026. Lean verification of the Riemann hypothesis: Joint statement. November 21, 2026. \url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}. Accessed December 8, 2026.
+
+\bibitem{clayupdate2026}
+Clay Mathematics Institute. 2026. Millennium Prize Problems Update. December 4, 2026. \url{https://www.claymath.org/news/millennium-prize-problems-update/}. Accessed December 8, 2026.
+
+\bibitem{landgrebe2025}
+J. Landgrebe and B. Smith. 2025. \textit{Why Machines Will Never Rule the World: Artificial Intelligence without Fear}, 2nd ed. Routledge.
+
+\bibitem{shumailov2024}
+I. Shumailov et al. 2024. AI models collapse when trained on recursively generated data. \textit{Nature} 631, 755--759. \url{https://doi.org/10.1038/s41586-024-07566-y}. Accessed December 8, 2026.
+
+\bibitem{iea2026}
+International Energy Agency. 2026. \textit{Key Questions on Energy and AI}. Paris: IEA. \url{https://www.iea.org/reports/key-questions-on-energy-and-ai}. Accessed December 8, 2026.
+
+\bibitem{perez2002}
+C. Perez. 2002. \textit{Technological Revolutions and Financial Capital: The Dynamics of Bubbles and Golden Ages}. Edward Elgar.
+
+\bibitem{rady2025}
+J. Rady, D. Townsend, R. Hunt, and J. Simpson. 2025. The expectations game: The contingent value of hype as a rhetorical strategy in resource mobilization processes among AI startups. \textit{Journal of Business Venturing} 40, 4, 106499. \url{https://doi.org/10.1016/j.jbusvent.2025.106499}. Accessed December 8, 2026.
+
+\end{thebibliography}
+
+\end{document}
