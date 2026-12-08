@@ -14,12 +14,12 @@
 </head>
 <body class="{{ 'fixture-mode' if preview else '' }}">
 <a class="skip" href="#main">{{ 'انتقل إلى المحتوى' if lang == 'ar' else 'Skip to content' }}</a>
-{% if preview %}<div class="preview-warning" role="note">QUALIFICATION PREVIEW · SYNTHETIC TEST CONTENT · NOT A PUBLICATION</div>{% endif %}
+{% if preview %}<div class="preview-warning" role="note">QUALIFICATION PREVIEW · TEST MATERIAL · NOT A PUBLICATION</div>{% endif %}
 <header class="masthead"><div class="shell masthead-inner">
 <a class="wordmark" href="{{ prefix or './' }}" aria-label="Cerebro home"><img src="{{ prefix }}assets/mark.svg" width="36" height="36" alt=""><span>cerebro<span class="period">.</span></span></a>
 <span class="brand-line">Thinking in public</span>
 <nav aria-label="Primary"><a href="{{ prefix or './' }}#index">Index</a><a href="{{ prefix }}scholarly/">Papers</a><a href="{{ site.author.url }}">Author <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 {% block content %}{% endblock %}
-<footer class="site-footer"><div class="shell foot-inner"><div><a class="wordmark foot-mark" href="{{ prefix or './' }}">cerebro<span class="period">.</span></a><p>Thinking in public.</p></div><div><a href="{{ site.author.url }}">About Khalid Saqr</a><a href="{{ site.author.orcid }}">ORCID <span aria-hidden="true">↗</span></a><a href="{{ prefix or './' }}#index">Publication index</a><a href="{{ prefix }}topics/">Subjects</a><a href="{{ prefix }}feed.xml">RSS</a><a href="{{ prefix }}knowledge-graph.jsonld">Knowledge graph</a><a href="{{ prefix }}publications.json">Publication records</a><a href="{{ prefix }}connections.json">Cross-site connections</a></div><p class="footer-note">{% if preview %}Test environment. No authorship or publication is asserted.{% else %}An independent intellectual publication.{% endif %}</p></div></footer>
+<footer class="site-footer"><div class="shell foot-inner"><div><a class="wordmark foot-mark" href="{{ prefix or './' }}">cerebro<span class="period">.</span></a><p>Thinking in public.</p></div><div><a href="{{ site.author.url }}">About Khalid Saqr</a><a href="{{ site.author.orcid }}">ORCID <span aria-hidden="true">↗</span></a><a href="{{ prefix or './' }}#index">Publication index</a><a href="{{ prefix }}topics/">Subjects</a><a href="{{ prefix }}feed.xml">RSS</a><a href="{{ prefix }}knowledge-graph.jsonld">Knowledge graph</a><a href="{{ prefix }}publications.json">Publication records</a><a href="{{ prefix }}connections/">Connected research</a><a href="{{ prefix }}connections.json">Connection index (JSON)</a></div><p class="footer-note">{% if preview %}Test environment. No authorship or publication is asserted.{% else %}An independent intellectual publication.{% endif %}</p></div></footer>
 </body></html>

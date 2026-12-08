@@ -65,6 +65,8 @@ def validate(preview,dist):
             for required in [record["title"],"Editorial test fixture","Abstract","Results","References supplied by the author","QUALIFICATION FIXTURE"]:
                 assert required in normalized,(required,normalized[:500])
             assert "0000-0002-3058-2705" not in txt
+            info=subprocess.check_output(["pdfinfo",str(pdf)],text=True)
+            assert re.search(r"Tagged:\s+yes",info),info
             assert "https://example.invalid/cerebro/" in txt
             assert 'href="../mathematics-test/"' in (folder/"index.html").read_text()
         else:
@@ -73,7 +75,7 @@ def validate(preview,dist):
             assert not (folder/"article.pdf").exists()
     sm=ET.parse(preview/"sitemap.xml")
     urls={x.text for x in sm.findall(".//{*}loc")}
-    assert urls=={PREVIEW_BASE,PREVIEW_BASE+"topics/",PREVIEW_BASE+"scholarly/",*(r["url"] for r in index["articles"])}
+    assert urls=={PREVIEW_BASE,PREVIEW_BASE+"topics/",PREVIEW_BASE+"scholarly/",PREVIEW_BASE+"connections/",*(r["url"] for r in index["articles"])}
     rss=ET.parse(preview/"feed.xml"); assert {x.text for x in rss.findall(".//item/link")}=={r["url"] for r in index["articles"]}
     assert size_png(preview/"assets/social.png")== (1200,630)
     # Production uses the real canonical author, but test fixtures never appear.

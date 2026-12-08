@@ -245,6 +245,7 @@ def build(source,out,preview=False,previous=None):
         write(stage/"index.html",env.get_template("index.html").render(**shared,articles=articles,title="Cerebro — Thinking in public",description="An independent intellectual publication by Khalid Saqr.",prefix="",canonical=config["base_url"],lang="en",graph=context["home_graph"]))
         write(stage/"scholarly/index.html",env.get_template("directory.html").render(**shared,articles=[a for a in articles if a["scholarly"]],title="Scholarly publications | Cerebro",description="Independent working papers, technical reports and preprints.",prefix="../",canonical=config["base_url"]+"scholarly/",lang="en",graph=context["scholarly_graph"],mode="scholarly"))
         write(stage/"topics/index.html",env.get_template("directory.html").render(**shared,articles=articles,title="Subject index | Cerebro",description="Browse the publication record by explicitly declared subjects.",prefix="../",canonical=config["base_url"]+"topics/",lang="en",graph=context["topics_graph"],mode="topics"))
+        write(stage/"connections/index.html",env.get_template("connections.html").render(**shared,title="Connected research | Cerebro",description="Original Cerebro publications linked to reviewed research entities.",prefix="../",canonical=config["base_url"]+"connections/",lang="en",graph=context["bridge_graph"],mode="connections"))
         for r in articles:
             folder=stage/"articles"/r["slug"]; folder.mkdir(parents=True)
             signature=enrich.signature(r)

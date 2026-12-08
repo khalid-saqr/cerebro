@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="main" class="shell directory">
+<div class="article-top"><a href="../#index">← Publication index</a><span>CEREBRO / CONNECTIONS</span></div>
+<header class="directory-head"><p class="eyebrow">SHARED KNOWLEDGE</p><h1>Connected research.</h1><p class="lede">Original Cerebro works linked to established research resources by declared subjects, reviewed literal mentions or explicit links. Context is not a claim of scientific validation.</p></header>
+<div class="directory-list">{% for b in context.bridges %}<section class="directory-entry" id="{{ b.anchor }}"><h2><a href="{{ b.resource.url }}">{{ b.resource.name }}</a></h2>{% if b.articles %}<ul>{% for a in b.articles %}<li><a href="../articles/{{ a.slug }}/">{{ a.title }}</a> <small>{{ a.date }}</small></li>{% endfor %}</ul>{% else %}<p>No related Cerebro work published yet.</p>{% endif %}</section>{% else %}<div class="empty"><p>External connections are suppressed in qualification previews.</p></div>{% endfor %}</div>
+<p class="directory-end"><a href="../connections.json">Machine-readable connection index</a></p></main>
+{% endblock %}

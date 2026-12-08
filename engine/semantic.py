@@ -155,13 +155,21 @@ def build_context(config,articles,preview):
     home={"@id":base+"#page","@type":"CollectionPage","name":"Cerebro — Thinking in public","url":base,"isPartOf":ref(site_id),"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":a["semantic_url"],"name":a["title"]} for i,a in enumerate(articles)]}}
     scholarly={"@id":base+"scholarly/#page","@type":"CollectionPage","name":"Cerebro scholarly publications","url":base+"scholarly/","isPartOf":ref(site_id),"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":a["semantic_url"],"name":a["title"]} for i,a in enumerate(a for a in articles if a["scholarly"])]}}
     topicpage={"@id":base+"topics/#page","@type":"CollectionPage","name":"Cerebro subject index","url":base+"topics/","isPartOf":ref(site_id),"mainEntity":ref(terms_id)}
-    global_nodes=[site,author,home,scholarly,topicpage,termset,*terms.values(),*resources.values()]
+    bridgepage={"@id":base+"connections/#page","@type":"CollectionPage","name":"Cerebro connected research","url":base+"connections/","isPartOf":ref(site_id)}
+    bridge_rows={}
+    if not preview:
+        for m in reg["mappings"]:
+            for n in m["resources"]:
+                bridge_rows.setdefault(n["@id"],{"resource":n,"anchor":"resource-"+hashlib.sha256(n["@id"].encode()).hexdigest()[:20],"articles":[]})
+        for a in articles:
+            for n in a["external_context"]: bridge_rows[n["@id"]]["articles"].append(a)
+    global_nodes=[site,author,home,scholarly,topicpage,bridgepage,termset,*terms.values(),*resources.values()]
     for a in articles: global_nodes.extend([a["page_node"],a["work_node"]])
     global_graph={"@context":"https://schema.org","@graph":global_nodes}
     topic_index=[{"name":t["name"],"anchor":"term-"+t["termCode"],"articles":by_topic[k]} for k,t in sorted(terms.items())]
     for g in [global_graph,*[a["graph"] for a in articles]]:
         check_graph(g)
-    return {"base":base,"author":author,"graph":global_graph,"topics":topic_index,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,author,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,author,topicpage,termset,*terms.values()]}}
+    return {"base":base,"author":author,"graph":global_graph,"bridges":sorted(bridge_rows.values(),key=lambda r:r["resource"]["name"]),"bridge_graph":{"@context":"https://schema.org","@graph":[site,author,bridgepage]},"topics":topic_index,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,author,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,author,topicpage,termset,*terms.values()]}}
 
 def check_graph(graph):
     nodes=graph["@graph"]; ids={n["@id"] for n in nodes}
@@ -288,13 +296,13 @@ def discovery(stage,config,articles,context,preview):
     # Until the release gate is opened, the prospective production sitemap is empty.
     entries=[]
     if preview or config["release_enabled"]:
-        entries=[(base,None),(base+"topics/",None),(base+"scholarly/",None)]+[(a["semantic_url"],a["modified"]) for a in articles]
+        entries=[(base,None),(base+"topics/",None),(base+"scholarly/",None),(base+"connections/",None)]+[(a["semantic_url"],a["modified"]) for a in articles]
     for u,d in entries:
         item=ET.SubElement(sm,"url"); ET.SubElement(item,"loc").text=u
         if d: ET.SubElement(item,"lastmod").text=d
     write(stage/"sitemap.xml",ET.tostring(sm,encoding="unicode",xml_declaration=True)+"\n")
     # At a project Pages path, this file is informational; host-root robots governs crawling.
     write(stage/"robots.txt","User-agent: *\nAllow: /\n"+("Sitemap: "+base+"sitemap.xml\n" if not preview and config["release_enabled"] else "# Release gate closed; noindex is served in HTML.\n"))
-    lines=["# Cerebro — Thinking in public","","Qualification preview; no authored publications." if preview else "An independent intellectual publication by "+context["author"]["name"]+".","", "- Publication index: "+base,"- Scholarly publications: "+base+"scholarly/","- Knowledge graph: "+base+"knowledge-graph.jsonld","- Publication records: "+base+"publications.json","- RSS: "+base+"feed.xml","","## Articles"]
+    lines=["# Cerebro — Thinking in public","","Qualification preview; no authored publications." if preview else "An independent intellectual publication by "+context["author"]["name"]+".","", "- Publication index: "+base,"- Scholarly publications: "+base+"scholarly/","- Knowledge graph: "+base+"knowledge-graph.jsonld","- Connected research: "+base+"connections/","- Publication records: "+base+"publications.json","- RSS: "+base+"feed.xml","","## Articles"]
     for a in articles: lines.append("- ["+a["title"]+"]("+a["semantic_url"]+"): "+a["description"])
     write(stage/"llms.txt","\n".join(lines)+"\n")

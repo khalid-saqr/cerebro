@@ -95,7 +95,10 @@ def inspect_ast(blocks,walk,inline_text):
             elif t in {"Space","SoftBreak","LineBreak"}: chunks.append(" ")
             elif t=="Math":
                 math.append({"notation":"LaTeX","expression":c[1],"display":c[0]["t"]=="DisplayMath"}); chunks.append(" ")
-            elif t in {"Code","CodeBlock","RawInline","RawBlock"}: chunks.append(" ")
+            elif t=="Code":
+                if DOI_PATTERN.fullmatch(c[1]): links.append("https://doi.org/"+c[1])
+                chunks.append(" ")
+            elif t in {"CodeBlock","RawInline","RawBlock"}: chunks.append(" ")
             elif t=="Link":
                 links.append(c[2][0]); visit(c[1]); chunks.append(" ")
             elif t=="Image": chunks.append(" ")
@@ -126,6 +129,12 @@ def matches(a,mappings):
                 for resource in mapping["resources"]:
                     row=results.setdefault(resource["@id"],{"resource":resource,"evidence":[]})
                     row["evidence"].extend(evidence)
+    # Explicit links to reviewed resources are a separate, stronger lexical signal.
+    for mapping in mappings:
+        for resource in mapping["resources"]:
+            if resource["url"] in a["extracted"]["links"]:
+                row=results.setdefault(resource["@id"],{"resource":resource,"evidence":[]})
+                row["evidence"].append({"kind":"explicit-link","value":resource["url"]})
     return list(results.values())
 
 def doi_links(a):
