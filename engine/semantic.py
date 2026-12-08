@@ -23,9 +23,10 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 try:
-    from . import enrichment as enrich
+    from . import enrichment as enrich, editorial
 except ImportError:
     import enrichment as enrich
+    import editorial
 
 SCHOLARLY={"working-paper","technical-report","preprint"}
 DOI_RE=re.compile(r"10\.\d{4,9}/[^\s<>\"{}]+",re.I)
@@ -102,7 +103,9 @@ def build_context(config,articles,preview):
     site={"@id":site_id,"@type":"WebSite","name":"Cerebro — Thinking in public","url":base,"description":"An independent intellectual publication."}
     if not preview: site["author"]=ref(author["@id"])
     termset={"@id":terms_id,"@type":"DefinedTermSet","name":"Cerebro subject index","url":base+"topics/"}
+    collections=editorial.apply(articles,preview)
     terms={}
+    concept_definitions={term_key(c["term"]):c for a in articles for c in a["concepts"]}
     by_topic=defaultdict(list)
     for a in articles:
         a["semantic_url"]=base+"articles/"+a["slug"]+"/"
@@ -112,6 +115,7 @@ def build_context(config,articles,preview):
         for t,k in zip(a["topics"],a["topic_keys"]):
             if k not in terms:
                 terms[k]={"@id":base+"topics/#term-"+term_code(t),"@type":"DefinedTerm","name":t,"termCode":term_code(t),"inDefinedTermSet":ref(terms_id),"url":base+"topics/#term-"+term_code(t)}
+            if k in concept_definitions: terms[k]["description"]=concept_definitions[k]["definition"]
             by_topic[k].append(a)
         a["author_name"]=author["name"]
     termset["hasDefinedTerm"]=[ref(t["@id"]) for _,t in sorted(terms.items())]
@@ -120,7 +124,9 @@ def build_context(config,articles,preview):
         a["topic_records"]=[{"name":terms[k]["name"],"anchor":"term-"+terms[k]["termCode"],"id":terms[k]["@id"]} for k in a["topic_keys"]]
         a["external_context"]=enrich.enrich(a,reg,preview)
         for n in a["external_context"]+a["identified_nodes"]: resources[n["@id"]]=n
-        a["image_alt"]=a["cover"]["alt"] if a.get("cover") else "Decorative editorial composition for "+a["title"]
+        a["image_alt"]=a["cover"]["alt"] if a.get("cover") else a["editorial"].get("alt","Decorative editorial composition for "+a["title"])
+        for c in a["concepts"]:
+            a["evidence"].append({"target":terms[term_key(c["term"])]["@id"],"relation":"concept-discussed","source":a["origin"]["url"],"evidence":c["evidence"],"interpretation":c["definition"]})
         a["layout"]="mathematical" if a["extracted"]["equations"] else "analysis" if a["type"]=="analysis" else "essay"
         related=[]
         for b in articles:
@@ -136,7 +142,7 @@ def build_context(config,articles,preview):
         for r in a["references"]:
             # Author-supplied reference text is authoritative, not an external assertion.
             cited.append(r["text"]+(" "+r["url"] if "url" in r and r["url"] not in r["text"] else ""))
-        work={"@id":a["entity_id"],"@type":"ScholarlyArticle" if a["scholarly"] else "BlogPosting","headline":a["title"],"name":a["title"],"description":a["description"],"url":a["semantic_url"],"identifier":a["id"],"version":str(a["revision"]),"datePublished":a["date"],"dateModified":a["modified"],"inLanguage":a["language"],"author":ref(author["@id"]),"mainEntityOfPage":ref(a["semantic_url"]+"#page"),"isPartOf":ref(site_id),"image":a["image_urls"],"keywords":a["topics"],"about":[ref(terms[k]["@id"]) for k in a["topic_keys"]],"isAccessibleForFree":True,"genre":a["type"]}
+        work={"@id":a["entity_id"],"@type":"ScholarlyArticle" if a["scholarly"] else "BlogPosting","headline":a["title"],"name":a["title"],"description":a["seo_description"],"url":a["semantic_url"],"identifier":a["id"],"version":str(a["revision"]),"datePublished":a["date"],"dateModified":a["modified"],"inLanguage":a["language"],"author":ref(author["@id"]),"mainEntityOfPage":ref(a["semantic_url"]+"#page"),"isPartOf":ref(site_id),"image":a["image_urls"],"keywords":a["topics"],"about":[ref(terms[k]["@id"]) for k in a["topic_keys"]],"isAccessibleForFree":True,"genre":a["type"]}
         if a.get("abstract"): work["abstract"]=a["abstract"]
         if a.get("origin") and not preview: work["isBasedOn"]=a["origin"]["url"]
         if cited: work["citation"]=cited+[ref(n["@id"]) for n in a["citation_nodes"]]
@@ -144,7 +150,7 @@ def build_context(config,articles,preview):
         if a["own_record"]: work["sameAs"]="https://doi.org/"+a["doi"]
         if a["scholarly"]:
             work["encoding"]={"@type":"MediaObject","contentUrl":a["pdf_url"],"encodingFormat":"application/pdf"}
-        page={"@id":a["semantic_url"]+"#page","@type":"WebPage","url":a["semantic_url"],"name":a["title"],"description":a["description"],"inLanguage":a["language"],"isPartOf":ref(site_id),"mainEntity":ref(a["entity_id"])}
+        page={"@id":a["semantic_url"]+"#page","@type":"WebPage","url":a["semantic_url"],"name":a["title"],"description":a["seo_description"],"inLanguage":a["language"],"isPartOf":ref(site_id),"mainEntity":ref(a["entity_id"])}
         links=[n["url"] for n in a["external_context"]]+[b["url"] for b in a["related_articles"]]
         if links: page["relatedLink"]=links
         if a["external_context"]: page["mentions"]=[ref(n["@id"]) for n in a["external_context"]]
@@ -167,10 +173,10 @@ def build_context(config,articles,preview):
     global_nodes=[site,author,home,scholarly,topicpage,bridgepage,termset,*terms.values(),*resources.values()]
     for a in articles: global_nodes.extend([a["page_node"],a["work_node"]])
     global_graph={"@context":"https://schema.org","@graph":global_nodes}
-    topic_index=[{"name":t["name"],"anchor":"term-"+t["termCode"],"articles":by_topic[k]} for k,t in sorted(terms.items())]
+    topic_index=[{"name":t["name"],"anchor":"term-"+t["termCode"],"articles":by_topic[k],"definition":t.get("description"),"source":concept_definitions.get(k)} for k,t in sorted(terms.items())]
     for g in [global_graph,*[a["graph"] for a in articles]]:
         check_graph(g)
-    return {"base":base,"author":author,"graph":global_graph,"bridges":sorted(bridge_rows.values(),key=lambda r:r["resource"]["name"]),"bridge_graph":{"@context":"https://schema.org","@graph":[site,author,bridgepage]},"topics":topic_index,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,author,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,author,topicpage,termset,*terms.values()]}}
+    return {"base":base,"author":author,"graph":global_graph,"bridges":sorted(bridge_rows.values(),key=lambda r:r["resource"]["name"]),"bridge_graph":{"@context":"https://schema.org","@graph":[site,author,bridgepage]},"topics":topic_index,"collections":collections,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,author,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,author,topicpage,termset,*terms.values()]}}
 
 def check_graph(graph):
     nodes=graph["@graph"]; ids={n["@id"] for n in nodes}
@@ -224,6 +230,8 @@ def exports(a,folder,preview):
     if a.get("origin"): record["origin"]=a["origin"]
     record["semantic_evidence"]="semantic-evidence.json"
     record["image_alt"]=a["image_alt"]
+    record["seo"]={"title":a["seo_title"],"description":a["seo_description"],"reviewed":bool(a["editorial"]),"collection":a["editorial"].get("collection"),"artwork":a["editorial"].get("art")}
+    if a["editorial"]: record["editorial_review"]={"scope":a["editorial"]["review"],"sources":a["editorial"]["sources"],"status":"partial-source-review"}
     write(folder/"semantic-evidence.json",dump({"article":a["entity_id"],"relations":a["evidence"],"policy":"Literal mentions and declared topics are contextual; only author-declared references assert citations. Registry verification verifies identity, not evidentiary validity."}))
     write(folder/"record.json",dump(record))
 

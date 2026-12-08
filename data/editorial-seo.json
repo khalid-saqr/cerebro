@@ -1,0 +1,163 @@
+{
+  "articles": {
+    "the-ai-mistake-i-see-smart-people-making": {
+      "title": "The AI Mistake Smart People Make: Authorship and Judgment",
+      "description": "Khalid Saqr examines AI-assisted authorship, cognitive overload, provenance and the boundary between machine fluency and human judgment.",
+      "art": "jurisdiction",
+      "alt": "Conceptual illustration of machine-generated possibilities passing through a boundary of human judgment.",
+      "collection": "thinking",
+      "review": "Reflective argument grounded in the author’s practice. Claims about cognitive mechanisms are not presented as experimental findings.",
+      "sources": [
+        {
+          "url": "https://adjointthinking.com/book/",
+          "label": "Adjoint Thinking — the author’s related book",
+          "note": "Existing author book identity; context, not experimental evidence."
+        }
+      ]
+    },
+    "why-ai-is-making-us-worse-at-thinking": {
+      "title": "Why AI Is Making Us Worse at Thinking: Frictional Scholarship",
+      "description": "An essay on AI and critical thinking, Scientomics, Adversarial Science and Frictional Scholarship: why understanding requires intellectual resistance.",
+      "art": "friction",
+      "alt": "Two intersecting fields, one smooth and one irregular, symbolising consensus and intellectual resistance.",
+      "collection": "thinking",
+      "review": "Author’s proposed concepts and historical counterfactuals are interpretations, not validated causal findings. No claim of priority for the terminology is established.",
+      "sources": [
+        {
+          "url": "https://www.amazon.com/dp/B0GCVNS4QR",
+          "label": "Kinetic Markets — the author’s related book",
+          "note": "Book referred to directly in the original essay."
+        }
+      ]
+    },
+    "ai-will-never-save-science-from-fraud": {
+      "title": "AI Peer Review and Research Fraud: Why Human Integrity Matters",
+      "description": "Why automated peer review cannot replace human accountability, with discussion of citation manipulation, adversarial text and research integrity.",
+      "art": "audit",
+      "alt": "Layered manuscript-like lines with a highlighted inspection aperture, representing human oversight of automated peer review.",
+      "collection": "integrity",
+      "review": "The opening study is identifiable. Other historical examples, detector claims and numerical assertions remain unverified in this review; preserve them as archival commentary.",
+      "sources": [
+        {
+          "url": "https://doi.org/10.1002/ctd2.70067",
+          "label": "Evaluating the potential risks of employing large language models in peer review (2025)",
+          "note": "Study of Claude 2.0 on 20 cancer-biology manuscripts, including irrelevant citation requests. Does not establish universal detector performance."
+        }
+      ]
+    },
+    "science-without-scientists": {
+      "title": "Science Without Scientists: Research Career Attrition",
+      "description": "An essay on scientists leaving publishing and academia, postdoctoral career attrition and the visibility of independent researchers.",
+      "art": "attrition",
+      "alt": "A branching network of research paths, some continuing beyond the institutional boundary; a conceptual illustration, not measured attrition.",
+      "collection": "capital",
+      "review": "The original extrapolation to hundreds of thousands worldwide is not established by the cited cohorts. Stopping publication is not equivalent to ceasing all scientific work. Original source dates and labels are preserved; selected bibliographic clarifications follow.",
+      "sources": [
+        {
+          "url": "https://doi.org/10.1007/s10734-024-01284-0",
+          "label": "Kwiek and Szymula — Quantifying attrition in science (2024)",
+          "note": "Published version of the cited preprint, which was posted in 2024, not 2023. The approximately one-half figure refers to the 2000 cohort and publishing-based attrition in 38 OECD countries."
+        },
+        {
+          "url": "https://www.insidehighered.com/news/quick-takes/2025/01/23/more-40-percent-postdocs-drop-out-academia",
+          "label": "Inside Higher Ed — More Than 40% of Postdocs Don’t Stay in Academia (2025)",
+          "note": "The cited news report exists; cohort and outcome definitions limit generalisation."
+        },
+        {
+          "url": "https://doi.org/10.7554/eLife.78706",
+          "label": "Lu et al. — The changing career paths of PhDs and postdocs trained at EMBL (2023)",
+          "note": "Tracks 2,284 EMBL alumni and distinguishes several career outcomes; does not establish worldwide permanent research employment rates."
+        },
+        {
+          "url": "https://doi.org/10.1038/d41586-025-01855-w",
+          "label": "Nature — How many PhDs does the world need? (2025)",
+          "note": "Original URL resolves to this title; the precise UK cohort statistic remains to be checked."
+        }
+      ]
+    },
+    "science-in-the-crossfire": {
+      "title": "Science in the Crossfire: Peer Review, Trust and Open Access",
+      "description": "How peer review, scientific publishing incentives, access barriers and the speed of research influence public trust and decision-making.",
+      "art": "trust",
+      "alt": "Intersecting rings connecting discovery, verification and public access, illustrating scientific trust.",
+      "collection": "integrity",
+      "review": "The essay’s argument is interpretive. The annual journal and article counts are historical third-party estimates, not independently verified current totals.",
+      "sources": [
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36194633/",
+          "label": "Nobel and novice: Author prominence affects peer review (2022)",
+          "note": "The linked study investigates prestige effects on peer review; it does not establish that all peer review is biased."
+        }
+      ]
+    },
+    "einsteins-make-terrible-edisons": {
+      "title": "Einsteins Make Terrible Edisons: Academic Entrepreneurship",
+      "description": "Why scientists face obstacles in turning discoveries into startups, and how technology transfer and research commercialisation programmes can help.",
+      "art": "translation",
+      "alt": "An abstract scientific lattice transforming into a branching network of commercial pathways.",
+      "collection": "capital",
+      "review": "The historical opening is a counterfactual. Programme outcomes, numerical claims and several unlinked author-year references need further author review. Identified publications below are not proof of every associated claim.",
+      "sources": [
+        {
+          "url": "https://doi.org/10.1038/s41586-019-1725-y",
+          "label": "Yin et al. — Quantifying the dynamics of failure across science, startups and security (2019)",
+          "note": "Studies failure dynamics across domains; not direct evidence of all claimed scientist–entrepreneur differences."
+        },
+        {
+          "url": "https://doi.org/10.1038/s41587-022-01416-w",
+          "label": "Nielsen — The BioInnovation Institute as a catalyst for European life science startup creation (2022)",
+          "note": "Confirms the programme’s published account. The bibliographic record lists Jens Nielsen."
+        }
+      ]
+    }
+  },
+  "concepts": [
+    {
+      "term": "Scientomics",
+      "slug": "why-ai-is-making-us-worse-at-thinking",
+      "definition": "In this essay, a way of considering scientific knowledge as a market that can be manipulated by the supply and distribution of information.",
+      "evidence": "If we treat scientific knowledge like a market, we have to recognize that markets can be manipulated."
+    },
+    {
+      "term": "Adversarial Science",
+      "slug": "why-ai-is-making-us-worse-at-thinking",
+      "definition": "The essay’s term for manipulating perceived scientific consensus by flooding discovery and synthesis systems with plausible but fraudulent material.",
+      "evidence": "We’re entering a dangerous phase I call"
+    },
+    {
+      "term": "Frictional Scholarship",
+      "slug": "why-ai-is-making-us-worse-at-thinking",
+      "definition": "The author’s practice of preserving intellectual resistance in AI-assisted research: seeking contradictions and neglected work rather than accepting convenient summaries.",
+      "evidence": "Frictional Scholarship"
+    },
+    {
+      "term": "Ontological Humidity",
+      "slug": "why-ai-is-making-us-worse-at-thinking",
+      "definition": "A metaphor for retaining the uncertainty, failures and human difficulties of research rather than smoothing them into a sterile narrative.",
+      "evidence": "Ontological Humidity"
+    },
+    {
+      "term": "Disciplined trust",
+      "slug": "the-ai-mistake-i-see-smart-people-making",
+      "definition": "A stance that distinguishes machine outputs by their intended use and evidentiary burden before accepting them into accountable work.",
+      "evidence": "Disciplined trust asks what kind of answer has arrived."
+    }
+  ],
+  "collections": [
+    {
+      "id": "thinking",
+      "name": "Thinking with machines",
+      "description": "How machine fluency changes the cost of thought, authorship and intellectual resistance."
+    },
+    {
+      "id": "integrity",
+      "name": "Science and public trust",
+      "description": "The institutional and human conditions under which scientific claims become credible."
+    },
+    {
+      "id": "capital",
+      "name": "Knowledge and its institutions",
+      "description": "Scientific careers, commercialisation and the incentives governing the conversion of knowledge into value."
+    }
+  ]
+}

@@ -105,5 +105,28 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("</script>",s)
         self.assertEqual(json.loads(s),payload)
 
+
+    def test_archive_media_does_not_shadow_body(self):
+        p=self.root/"article.md"
+        p.write_text("""---
+title: Archive test
+date: '2025-01-01'
+status: published
+origin:
+  url: https://medium.com/@ksaqr/archive-test-012345abcdef
+  published_at: '2025-01-01T00:00:00Z'
+  medium_id: 012345abcdef
+  sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  media:
+    - url: https://example.org/image.png
+      caption: Original caption
+---
+Original text.
+""")
+        meta,body,raw=parse(p)
+        self.assertEqual(body.strip(),"Original text.")
+        self.assertEqual(meta["origin"]["media"][0]["caption"],"Original caption")
+
 if __name__=='__main__': unittest.main()
+
 

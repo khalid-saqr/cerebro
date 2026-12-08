@@ -17,10 +17,11 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 try:
-    from . import semantic as sem, enrichment as enrich
+    from . import semantic as sem, enrichment as enrich, editorial
 except ImportError:
     import semantic as sem
     import enrichment as enrich
+    import editorial
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -90,9 +91,9 @@ def parse(path):
         if meta["type"] in SCHOLARLY or "doi" in meta: raise BuildError("Medium archival reprints are editorial works")
         media=o.get("media",[])
         if not isinstance(media,list) or len(media)>50: raise BuildError("Invalid archive media")
-        for m in media:
-            if not isinstance(m,dict) or set(m)!={"url","caption"} or not isinstance(m["caption"],str): raise BuildError("Invalid archived media record")
-            sem.https_url(m["url"])
+        for media_item in media:
+            if not isinstance(media_item,dict) or set(media_item)!={"url","caption"} or not isinstance(media_item["caption"],str): raise BuildError("Invalid archived media record")
+            sem.https_url(media_item["url"])
     if "doi" in meta: meta["doi"]=sem.doi(meta["doi"])
     if "cover" in meta:
         c=meta["cover"]
@@ -263,14 +264,14 @@ def build(source,out,preview=False,previous=None):
         write(stage/"connections/index.html",env.get_template("connections.html").render(**shared,title="Connected research | Cerebro",description="Original Cerebro publications linked to reviewed research entities.",prefix="../",canonical=config["base_url"]+"connections/",lang="en",graph=context["bridge_graph"],mode="connections"))
         for r in articles:
             folder=stage/"articles"/r["slug"]; folder.mkdir(parents=True)
-            signature=enrich.signature(r)
+            signature=editorial.signature(r) or enrich.signature(r)
             write(folder/"signature.svg",signature)
             if r.get("cover"): enrich.cover_images(r["images"][r["cover"]["file"]],folder,sem.RATIOS+[("social.png",1200,630)])
             else: sem.images(signature,folder)
             sem.exports(r,folder,preview)
             for p,b in r["images"].items():
                 target=folder/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)
-            write(folder/"index.html",env.get_template("article.html").render(**shared,a=r,title=r["title"]+" | Cerebro",description=r["description"],prefix="../../",canonical=r["url"],lang=r["language"],graph=r["graph"]))
+            write(folder/"index.html",env.get_template("article.html").render(**shared,a=r,title=r["seo_title"]+" | Cerebro",description=r["seo_description"],prefix="../../",canonical=r["url"],lang=r["language"],graph=r["graph"]))
         sem.pdfs(env,articles,stage,preview)
         sem.discovery(stage,config,articles,context,preview)
         write(stage/".nojekyll","")
