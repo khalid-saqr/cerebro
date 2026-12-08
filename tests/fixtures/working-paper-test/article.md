@@ -5,7 +5,9 @@ date: 2026-12-08
 type: working-paper
 abstract: "This synthetic fixture verifies a distinct author-supplied abstract, equations, headings, and version metadata. It is not a scholarly contribution."
 description: "A nonpublication fixture for qualifying scholarly-format HTML before Pass 2."
-topics: [Reproducibility, Numerical methods]
+topics: [Reproducibility, Numerical methods, Mathematics]
+references:
+  - text: "Synthetic bibliography placeholder used exclusively to verify reference formatting; no source is asserted."
 ---
 
 ## Method

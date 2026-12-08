@@ -158,7 +158,7 @@ def build_context(config,articles,preview):
     topic_index=[{"name":t["name"],"anchor":"term-"+t["termCode"],"articles":by_topic[k]} for k,t in sorted(terms.items())]
     for g in [global_graph,*[a["graph"] for a in articles]]:
         check_graph(g)
-    return {"base":base,"author":author,"graph":global_graph,"topics":topic_index,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,topicpage,termset,*terms.values()]}}
+    return {"base":base,"author":author,"graph":global_graph,"topics":topic_index,"home_graph":{"@context":"https://schema.org","@graph":[site,author,home]},"scholarly_graph":{"@context":"https://schema.org","@graph":[site,author,scholarly]},"topics_graph":{"@context":"https://schema.org","@graph":[site,author,topicpage,termset,*terms.values()]}}
 
 def check_graph(graph):
     nodes=graph["@graph"]; ids={n["@id"] for n in nodes}

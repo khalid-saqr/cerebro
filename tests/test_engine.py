@@ -70,4 +70,40 @@ class EngineTests(unittest.TestCase):
     def test_rtl(self):
         self.mutate('type: essay','type: essay\nlanguage: ar'); self.render(); self.assertIn('lang="ar" dir="rtl"',(self.out/'articles/essay-test/index.html').read_text())
 
+
+    def test_semantic_registry_uses_canonical_identity(self):
+        from engine.semantic import build_context, check_graph
+        a=records(self.source,CONFIG,True)
+        a[0]["topics"]=["Womersley flow","Model validity"]
+        ctx=build_context(CONFIG,a,False)
+        check_graph(ctx["graph"])
+        by_id={n["@id"]:n for n in ctx["graph"]["@graph"]}
+        self.assertIn(CONFIG["author"]["id"],by_id)
+        self.assertIn("https://knowdyn.github.io/VascuQuest/#software",by_id)
+        self.assertIn("https://khalid-saqr.github.io/knowledge/womersley-flow/#page",by_id)
+        self.assertEqual(a[0]["work_node"]["author"],{"@id":CONFIG["author"]["id"]})
+        self.assertNotIn("citation",a[0]["work_node"]) if not a[0]["references"] else None
+        self.assertTrue(a[0]["external_context"])
+    def test_reference_validation(self):
+        from engine.semantic import normalize_references
+        from engine.build import text
+        entry=normalize_references([{"text":"Author-supplied reference","doi":"https://doi.org/10.1038/S41598-026-47474-X"}],text)
+        self.assertEqual(entry[0]["url"],"https://doi.org/10.1038/s41598-026-47474-x")
+        for bad in [[{"text":"x","doi":"fake"}],[{"text":"x","url":"javascript:alert(1)"}],[{"text":"x","doi":"10.1234/example","url":"https://example.org/"}],[{"text":"x"},{"text":"X"}]]:
+            with self.assertRaises(ValueError): normalize_references(bad,text)
+    def test_preview_entity_isolation(self):
+        from engine.semantic import build_context, PREVIEW_BASE
+        a=records(self.source,CONFIG,True)
+        a[0]["topics"]=["Womersley flow"]
+        ctx=build_context(CONFIG,a,True)
+        self.assertTrue(all(n["@id"].startswith(PREVIEW_BASE) for n in ctx["graph"]["@graph"]))
+        self.assertFalse(a[0]["external_context"])
+    def test_json_script_escape(self):
+        from engine.semantic import json_script
+        payload={"value":"</script><script>alert(1)</script>"}
+        s=json_script(payload)
+        self.assertNotIn("</script>",s)
+        self.assertEqual(json.loads(s),payload)
+
 if __name__=='__main__': unittest.main()
+

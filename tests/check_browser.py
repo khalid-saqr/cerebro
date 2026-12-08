@@ -16,7 +16,7 @@ shots=Path(sys.argv[2]).resolve(); shots.mkdir(parents=True,exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}/'
-paths=['','articles/essay-test/','articles/mathematics-test/','articles/working-paper-test/']
+paths=['','articles/essay-test/','articles/mathematics-test/','articles/working-paper-test/','topics/','scholarly/']
 count=0
 inline="--inline" in sys.argv
 
@@ -49,11 +49,16 @@ try:
                     assert page.evaluate('Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)'),url
                     assert page.locator('main').is_visible(),url
                     if 'mathematics' in url: assert page.locator('math').count()>=3
-                    if 'working-paper' in url: assert page.locator('#abstract-heading').is_visible()
+                    if 'working-paper' in url:
+                        assert page.locator('#abstract-heading').is_visible()
+                        assert page.get_by_role('link',name='Full text PDF').count()==1
+                        assert page.locator('#reference-heading').is_visible()
+                    if url=='scholarly/': assert page.get_by_role('link',name='Full text PDF').count()==1
+                    if url=='topics/': assert page.get_by_role('heading',name='Mathematics',exact=True).count()==1
                     if not url:
                         page.keyboard.press('Tab'); assert page.locator('.skip').evaluate('(e)=>e===document.activeElement'); page.locator('.skip').evaluate('(e)=>e.blur()')
                     if width in (1440,390) and scheme=='light':
-                        page.screenshot(path=str(shots/(f'{url.split("/")[1] if url else "home"}-{width}.png')),full_page=True)
+                        page.screenshot(path=str(shots/(f'{url.strip("/").replace("/","-") if url else "home"}-{width}.png')),full_page=True)
                     if width==1440 and scheme=='dark' and 'mathematics' in url: page.screenshot(path=str(shots/'mathematics-dark.png'),full_page=True)
                     count+=1
                 page.close()
