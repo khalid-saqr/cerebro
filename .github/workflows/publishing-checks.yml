@@ -32,6 +32,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Guard existing publication identities
         env:
+          CEREBRO_RESOLVE_DOI: '1'
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BASE_SHA:articles" 2>/dev/null; then
@@ -46,6 +47,8 @@ jobs:
         run: python engine/build.py --source tests/fixtures --preview --out preview
       - name: Inspect scholarly and semantic artifacts
         run: python tests/check_semantic.py preview dist
+      - name: Real scientific-document stress test
+        run: python tests/check_real_source.py
       - name: Official Schema.org vocabulary and ranges
         run: python tests/check_schema_vocabulary.py preview dist
       - name: Browser qualification over HTTP
@@ -66,6 +69,7 @@ jobs:
             preview/publications.json
             preview/articles/*/article.pdf
             preview/articles/*/article.jsonld
+            preview/articles/*/semantic-evidence.json
             preview/articles/*/citation.bib
             preview/articles/*/citation.ris
             preview/articles/*/images/social.png

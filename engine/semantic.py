@@ -22,6 +22,11 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
+try:
+    from . import enrichment as enrich
+except ImportError:
+    import enrichment as enrich
+
 SCHOLARLY={"working-paper","technical-report","preprint"}
 DOI_RE=re.compile(r"10\.\d{4,9}/[^\s<>\"{}]+",re.I)
 PREVIEW_BASE="https://example.invalid/cerebro/"
@@ -113,14 +118,10 @@ def build_context(config,articles,preview):
     resources={}
     for a in articles:
         a["topic_records"]=[{"name":terms[k]["name"],"anchor":"term-"+terms[k]["termCode"],"id":terms[k]["@id"]} for k in a["topic_keys"]]
-        # Links follow author-selected exact topics. Preview fixtures do not link to real research.
-        matches={}
-        if not preview:
-            for m in reg["mappings"]:
-                if set(a["topic_keys"]) & {term_key(t) for t in m["topics"]}:
-                    for n in m["resources"]: matches[n["@id"]]=n
-        resources.update(matches)
-        a["external_context"]=list(matches.values())
+        a["external_context"]=enrich.enrich(a,reg,preview)
+        for n in a["external_context"]+a["identified_nodes"]: resources[n["@id"]]=n
+        a["image_alt"]=a["cover"]["alt"] if a.get("cover") else "Decorative editorial composition for "+a["title"]
+        a["layout"]="mathematical" if a["extracted"]["equations"] else "analysis" if a["type"]=="analysis" else "essay"
         related=[]
         for b in articles:
             if b is a: continue
@@ -137,7 +138,9 @@ def build_context(config,articles,preview):
             cited.append(r["text"]+(" "+r["url"] if "url" in r and r["url"] not in r["text"] else ""))
         work={"@id":a["entity_id"],"@type":"ScholarlyArticle" if a["scholarly"] else "BlogPosting","headline":a["title"],"name":a["title"],"description":a["description"],"url":a["semantic_url"],"identifier":a["id"],"version":str(a["revision"]),"datePublished":a["date"],"dateModified":a["modified"],"inLanguage":a["language"],"author":ref(author["@id"]),"mainEntityOfPage":ref(a["semantic_url"]+"#page"),"isPartOf":ref(site_id),"image":a["image_urls"],"keywords":a["topics"],"about":[ref(terms[k]["@id"]) for k in a["topic_keys"]],"isAccessibleForFree":True,"genre":a["type"]}
         if a.get("abstract"): work["abstract"]=a["abstract"]
-        if cited: work["citation"]=cited
+        if cited: work["citation"]=cited+[ref(n["@id"]) for n in a["citation_nodes"]]
+        if a["mentioned_nodes"]: work["mentions"]=[ref(n["@id"]) for n in a["mentioned_nodes"]]
+        if a["own_record"]: work["sameAs"]="https://doi.org/"+a["doi"]
         if a["scholarly"]:
             work["encoding"]={"@type":"MediaObject","contentUrl":a["pdf_url"],"encodingFormat":"application/pdf"}
         page={"@id":a["semantic_url"]+"#page","@type":"WebPage","url":a["semantic_url"],"name":a["title"],"description":a["description"],"inLanguage":a["language"],"isPartOf":ref(site_id),"mainEntity":ref(a["entity_id"])}
@@ -147,7 +150,7 @@ def build_context(config,articles,preview):
         a["work_node"]=work; a["page_node"]=page
         # Local graph has complete reference closure but does not clone unrelated articles.
         scoped_set={k:v for k,v in termset.items() if k!="hasDefinedTerm"}
-        nodes=[page,work,site,author,scoped_set,*[terms[k] for k in a["topic_keys"]],*a["external_context"]]
+        nodes=[page,work,site,author,scoped_set,*[terms[k] for k in a["topic_keys"]],*a["external_context"],*a["identified_nodes"]]
         a["graph"]={"@context":"https://schema.org","@graph":nodes}
     home={"@id":base+"#page","@type":"CollectionPage","name":"Cerebro — Thinking in public","url":base,"isPartOf":ref(site_id),"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":a["semantic_url"],"name":a["title"]} for i,a in enumerate(articles)]}}
     scholarly={"@id":base+"scholarly/#page","@type":"CollectionPage","name":"Cerebro scholarly publications","url":base+"scholarly/","isPartOf":ref(site_id),"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":a["semantic_url"],"name":a["title"]} for i,a in enumerate(a for a in articles if a["scholarly"])]}}
@@ -192,11 +195,13 @@ def exports(a,folder,preview):
     key="cerebro-"+a["id"]
     fields={"title":a["title"],"author":author,"year":a["date"][:4],"howpublished":"Cerebro — Thinking in public","url":a["semantic_url"],"note":f'{a["type"]}; revision {a["revision"]}; record {a["id"]}'}
     if a.get("abstract"): fields["abstract"]=a["abstract"]
+    if a["own_record"]: fields["doi"]=a["doi"]
     bib="@misc{"+key+",\n"+",\n".join("  "+k+" = {"+bib_escape(str(v))+"}" for k,v in fields.items())+"\n}\n"
     write(folder/"citation.bib",bib)
     ris_type="RPRT" if a["type"] in {"working-paper","technical-report"} else "UNPB" if a["type"]=="preprint" else "GEN"
     fields=[("TY",ris_type),("TI",a["title"]),("AU",author),("PY",a["date"][:4]),("DA",a["date"].replace("-","/")),("PB","Cerebro — Thinking in public"),("UR",a["semantic_url"]),("ID",a["id"]),("LA",a["language"]),("N1",f'Revision {a["revision"]}; {a["type"]}')]
     if a.get("abstract"): fields.append(("AB",a["abstract"]))
+    if a["own_record"]: fields.append(("DO",a["doi"]))
     fields.extend(("KW",t) for t in a["topics"])
     write(folder/"citation.ris","".join(f"{k}  - {v}\n" for k,v in fields)+"ER  - \n")
     # Preserve source bytes, including original line endings, without editorial modification.
@@ -204,6 +209,10 @@ def exports(a,folder,preview):
     write(folder/"article.jsonld",dump(a["graph"]))
     record={k:a[k] for k in ("id","title","type","date","modified","revision","language","description","topics","fingerprint","references")}
     record.update(url=a["semantic_url"],entity_id=a["entity_id"],author=a["author_name"],pdf=a["pdf_url"],preview=preview)
+    if a["own_record"]: record["doi"]=a["doi"]
+    record["semantic_evidence"]="semantic-evidence.json"
+    record["image_alt"]=a["image_alt"]
+    write(folder/"semantic-evidence.json",dump({"article":a["entity_id"],"relations":a["evidence"],"policy":"Literal mentions and declared topics are contextual; only author-declared references assert citations. Registry verification verifies identity, not evidentiary validity."}))
     write(folder/"record.json",dump(record))
 
 def pdf_html(env,a,preview):
@@ -231,13 +240,15 @@ def pdfs(env,articles,stage,preview):
                 page.set_content(pdf_html(env,a,preview),wait_until="load")
                 page.emulate_media(media="print")
                 if not page.evaluate("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)"): raise ValueError("PDF figure failed to load")
-                raw=page.pdf(format="A4",print_background=True,prefer_css_page_size=True,display_header_footer=True,header_template='<span></span>',footer_template='<div style="width:100%;text-align:center;font-size:9px;color:#4d5752;font-family:Arial">Cerebro · <span class="pageNumber"></span> / <span class="totalPages"></span></div>')
+                raw=page.pdf(format="A4",print_background=True,prefer_css_page_size=True,tagged=True,outline=True,display_header_footer=True,header_template='<span></span>',footer_template='<div style="width:100%;text-align:center;font-size:9px;color:#4d5752;font-family:Arial">Cerebro · <span class="pageNumber"></span> / <span class="totalPages"></span></div>')
                 page.close()
                 path=stage/"articles"/a["slug"]/"article.pdf"
                 with pikepdf.open(io.BytesIO(raw)) as doc:
                     info=doc.docinfo
                     for k in list(info.keys()): del info[k]
                     if "/Metadata" in doc.Root: del doc.Root["/Metadata"]
+                    if "/StructTreeRoot" not in doc.Root: raise ValueError("Scholarly PDF lacks structure tags")
+                    doc.Root["/Lang"]=a["language"]
                     info["/Title"]=a["title"]; info["/Author"]=a["author_name"]; info["/Subject"]=a["type"]+" — Cerebro"
                     info["/Keywords"]=", ".join(a["topics"])
                     info["/CreationDate"]="D:"+a["date"].replace("-","")+"000000Z"
@@ -257,6 +268,12 @@ def discovery(stage,config,articles,context,preview):
     write(stage/"knowledge-graph.jsonld",dump(context["graph"]))
     index=[{k:a[k] for k in ("id","title","type","date","modified","revision","language","description","topics","fingerprint")} | {"url":a["semantic_url"],"entity_id":a["entity_id"],"pdf":a["pdf_url"]} for a in articles]
     write(stage/"publications.json",dump({"preview":preview,"articles":index}))
+    # Reciprocal discovery: stable, source-specific article listings; no cloned prose.
+    bridge={}
+    for a in articles:
+        for n in a["external_context"]:
+            bridge.setdefault(n["@id"],[]).append({"title":a["title"],"url":a["semantic_url"],"entity_id":a["entity_id"],"date":a["date"]})
+    write(stage/"connections.json",dump({"preview":preview,"source":"Cerebro","resources":bridge}))
     # RSS is a concise article discovery feed; no synthetic authorship.
     rss=ET.Element("rss",version="2.0"); chan=ET.SubElement(rss,"channel")
     for k,v in {"title":"Cerebro — Thinking in public"+(" (test preview)" if preview else ""),"link":base,"description":"Independent intellectual publication."}.items(): ET.SubElement(chan,k).text=v

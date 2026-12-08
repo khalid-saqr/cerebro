@@ -17,15 +17,16 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 try:
-    from . import semantic as sem
+    from . import semantic as sem, enrichment as enrich
 except ImportError:
     import semantic as sem
+    import enrichment as enrich
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 KINDS = {"essay", "fragment", "analysis", "scientific-inquiry", "working-paper", "technical-report", "preprint"}
 SCHOLARLY = {"working-paper", "technical-report", "preprint"}
-FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references"}
+FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references", "doi", "cover"}
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 class BuildError(ValueError): pass
@@ -77,6 +78,11 @@ def parse(path):
         if field in meta: meta[field]=text(meta[field],field,300 if field=="description" else 3000)
     if meta["type"] in SCHOLARLY and meta["status"]=="published" and not meta.get("abstract"): raise BuildError("Published scholarly works require an author-written abstract")
     meta["references"] = sem.normalize_references(meta.get("references", []), text)
+    if "doi" in meta: meta["doi"]=sem.doi(meta["doi"])
+    if "cover" in meta:
+        c=meta["cover"]
+        if not isinstance(c,dict) or set(c)!={"file","alt"}: raise BuildError("cover requires file and alt")
+        c["file"]=text(c["file"],"cover file",240); c["alt"]=text(c["alt"],"cover alt",300)
     if not m[2].strip(): raise BuildError("Empty article body")
     return meta,m[2],raw
 
@@ -143,6 +149,9 @@ def compile_body(body,meta,folder):
             if not inline_text(c[1]): raise BuildError("Every figure needs meaningful alternative text")
             p,data=local_image(c[2][0],folder); images[p.as_posix()]=data; c[2][0]=p.as_posix()
         if typ in {"RawInline","RawBlock"}: raise BuildError("Raw markup is not allowed")
+    meta["extracted"]=enrich.inspect_ast(blocks,walk,inline_text)
+    if "cover" in meta:
+        p,data=local_image(meta["cover"]["file"],folder); images[p.as_posix()]=data; meta["cover"]["file"]=p.as_posix()
     # Pandoc creates inline style attributes on some table cells/columns. Strip only renderer-generated styles using its AST-independent output filter.
     html=pandoc(["--from=json","--to=html5","--mathml","--wrap=none","--no-highlight"],json.dumps(ast,ensure_ascii=False))
     html=re.sub(r' style="(?:text-align: (?:left|right|center);?|width: [0-9.]+%;?)"','',html)
@@ -238,9 +247,10 @@ def build(source,out,preview=False,previous=None):
         write(stage/"topics/index.html",env.get_template("directory.html").render(**shared,articles=articles,title="Subject index | Cerebro",description="Browse the publication record by explicitly declared subjects.",prefix="../",canonical=config["base_url"]+"topics/",lang="en",graph=context["topics_graph"],mode="topics"))
         for r in articles:
             folder=stage/"articles"/r["slug"]; folder.mkdir(parents=True)
-            signature=art(r["id"])
+            signature=enrich.signature(r)
             write(folder/"signature.svg",signature)
-            sem.images(signature,folder)
+            if r.get("cover"): enrich.cover_images(r["images"][r["cover"]["file"]],folder,sem.RATIOS+[("social.png",1200,630)])
+            else: sem.images(signature,folder)
             sem.exports(r,folder,preview)
             for p,b in r["images"].items():
                 target=folder/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)

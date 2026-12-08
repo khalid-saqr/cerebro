@@ -82,3 +82,21 @@ Exact matches between declared topics and the reviewed registry at `data/semanti
 Working papers, technical reports and preprints require an author-written abstract. They alone receive scholarly Highwire metadata and a searchable PDF in the same article directory. PDFs are printed from the actual manuscript with native mathematical markup, local figure bytes, author information, visible abstract and bibliography; metadata is normalised and file size/extractable text checked. General essays receive BlogPosting rather than ScholarlyArticle. The scholarly directory is a dedicated discovery route, not a guarantee of inclusion. Cerebro is an independent publication, not a peer-reviewed journal. Google Scholar may evaluate the overall site’s scholarly suitability; final acceptance and ranking are external. See [Google Scholar inclusion guidelines](https://scholar.google.com/intl/en/scholar/inclusion.html) and [Google article markup](https://developers.google.com/search/docs/appearance/structured-data/article).
 
 No article, DOI or citation is fabricated. Pass 3 will qualify accessibility, final release and deployed crawling, clean up the root placeholder, and coordinate cross-site discovery links as authorised.
+
+## Pass 2 consolidation
+
+The compiler extracts literal reviewed multiword concept mentions from title, abstract and prose (not code), mathematical expressions from Pandoc's AST, and DOI mentions. It emits a transparent `semantic-evidence.json` for every article. Explicit reference records may resolve to Crossref/DataCite work identities; a DOI mentioned in prose is not automatically a citation. Verified registry records establish bibliographic identity, not correctness of the author’s interpretation. Unknown IDs are labelled unresolved. CI enables public registry resolution for actual manuscripts; cached reviewed records support repeatable offline builds. Network errors fail the production check rather than being mislabelled as missing registration.
+
+Optional `doi: "10.…"` is accepted only for a genuinely registered report/preprint whose title and author ORCID match the registry; no journal article is republished under a new identity. Register externally only after editorial approval, then add the DOI to the manuscript and increment its revision. The engine never deposits works or mints DOIs. Google Scholar decides whether mixed-site scholarly content is eligible; the scholarly directory and external deposits provide complementary discovery, not guaranteed indexing.
+
+Optional author-provided cover:
+
+```yaml
+cover:
+  file: figures/cover.png
+  alt: "Meaningful description of the actual illustration."
+```
+
+Cover bytes are part of edition identity, reused without cropping scientific information in all four raster variants. Otherwise article class and actual equation presence determine composition and adaptive editorial styling; generated illustrations are labelled decorative, not scientific data. Scholarly PDFs now request structure tags and language metadata; tagged PDF is not certification of PDF/UA accessibility.
+
+`connections.json` is a source-entity-keyed reciprocal discovery index; no article body is repeated. Cross-site release bridges must remain inactive until the production URL exists. A pinned existing VascuQuest scientific document is used as an isolated real-content stress test; it is not a new Cerebro manuscript. An original manuscript from the author remains necessary to qualify the editorial experience fully.
