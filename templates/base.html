@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title><meta name="description" content="{{ description }}">
+<meta name="robots" content="{{ 'noindex, nofollow' if preview or not site.release_enabled else 'index, follow' }}">
+{% if not preview %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<meta name="theme-color" content="#f3f0e9"><link rel="icon" href="{{ prefix }}assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ prefix }}assets/editorial.css">
+{% block metadata %}{% endblock %}
+</head>
+<body class="{{ 'fixture-mode' if preview else '' }}">
+<a class="skip" href="#main">{{ 'انتقل إلى المحتوى' if lang == 'ar' else 'Skip to content' }}</a>
+{% if preview %}<div class="preview-warning" role="note">QUALIFICATION PREVIEW · SYNTHETIC TEST CONTENT · NOT A PUBLICATION</div>{% endif %}
+<header class="masthead"><div class="shell masthead-inner">
+<a class="wordmark" href="{{ prefix or './' }}" aria-label="Cerebro home"><img src="{{ prefix }}assets/mark.svg" width="36" height="36" alt=""><span>cerebro<span class="period">.</span></span></a>
+<span class="brand-line">Thinking in public</span>
+<nav aria-label="Primary"><a href="{{ prefix or './' }}#index">Index</a><a href="{{ site.author.url }}">Author <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+{% block content %}{% endblock %}
+<footer class="site-footer"><div class="shell foot-inner"><div><a class="wordmark foot-mark" href="{{ prefix or './' }}">cerebro<span class="period">.</span></a><p>Thinking in public.</p></div><div><a href="{{ site.author.url }}">About Khalid Saqr</a><a href="{{ site.author.orcid }}">ORCID <span aria-hidden="true">↗</span></a><a href="{{ prefix or './' }}#index">Publication index</a></div><p class="footer-note">{% if preview %}Test environment. No authorship or publication is asserted.{% else %}An independent intellectual publication.{% endif %}</p></div></footer>
+</body></html>

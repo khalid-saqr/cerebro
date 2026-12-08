@@ -1,0 +1,61 @@
+name: Cerebro publishing qualification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cerebro-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install compiler and qualification dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes pandoc
+          python -m pip install -r requirements.txt playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Confirm release gate remains closed
+        run: python -c 'import json; assert json.load(open("site.json"))["release_enabled"] is False, "Pass 1 cannot enable public release"'
+      - name: Compiler tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Guard existing publication identities
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BASE_SHA:articles" 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/cerebro-base"
+            git archive "$BASE_SHA" articles | tar -x -C "$RUNNER_TEMP/cerebro-base"
+            python engine/build.py --source "$RUNNER_TEMP/cerebro-base/articles" --preview --out "$RUNNER_TEMP/cerebro-base-output"
+            python engine/build.py --previous "$RUNNER_TEMP/cerebro-base-output/manifest.json"
+          else
+            python engine/build.py
+          fi
+      - name: Build explicitly nonpublic qualification fixtures
+        run: python engine/build.py --source tests/fixtures --preview --out preview
+      - name: Browser qualification over HTTP
+        run: python tests/check_browser.py preview "$RUNNER_TEMP/cerebro-browser"
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-qualification-evidence
+          path: ${{ runner.temp }}/cerebro-browser
+          if-no-files-found: ignore
+      - name: Preserve reviewed publication build (not deployed)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-publication-build
+          path: dist/
+          include-hidden-files: true
