@@ -15,3 +15,5 @@
 
 /* Release accessibility: distinguish links by shape as well as colour. */
 .prose a,.connections-block a,.reference-block a,.directory-entry a,.record-links a,.article-meta a,.article-top a,.foot-inner a:not(.wordmark),.byline a,.directory-nav a,.collection-grid a{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}.prose a:focus-visible,.record-links a:focus-visible,.topics a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.record-links a{padding-block:4px}.topics a{min-height:24px;display:inline-flex;align-items:center}.skip:focus{z-index:1000}.masthead nav a{min-height:24px;display:inline-flex;align-items:center}
+
+.manuscript-affiliation{font-size:.9rem;line-height:1.6;color:var(--muted);margin-top:18px;overflow-wrap:anywhere}.manuscript-affiliation p{margin:0 0 8px}.manuscript-affiliation a{text-decoration:underline}.prose li[id^=reference-]{scroll-margin-top:1rem}.prose li[id^=reference-] a{overflow-wrap:anywhere}
