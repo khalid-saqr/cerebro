@@ -1,0 +1,5 @@
+/dist/
+/preview/
+/.venv/
+__pycache__/
+*.pyc

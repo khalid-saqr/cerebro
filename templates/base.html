@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title><meta name="description" content="{{ description }}">
+<meta name="robots" content="{{ 'noindex, nofollow' if preview or not site.release_enabled else ('noindex, follow' if mode is defined and mode == 'scholarly' and not articles else 'index, follow, max-image-preview:large') }}">
+{% if not preview %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<meta name="theme-color" content="#f3f0e9"><link rel="icon" href="{{ prefix }}assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ prefix }}assets/editorial.css">
+<link rel="alternate" type="application/rss+xml" title="Cerebro RSS" href="{{ prefix }}feed.xml">
+<link rel="alternate" type="application/ld+json" title="Cerebro knowledge graph" href="{{ prefix }}knowledge-graph.jsonld">
+{% if graph is defined %}<script type="application/ld+json">{{ graph|json_script }}</script>{% endif %}
+{% block metadata %}<meta property="og:type" content="website"><meta property="og:site_name" content="Cerebro"><meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description }}"><meta property="og:url" content="{{ context.base }}{% if prefix == '../' %}{{ mode }}/{% endif %}"><meta property="og:image" content="{{ context.base }}assets/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cerebro editorial field illustration"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ title }}"><meta name="twitter:description" content="{{ description }}"><meta name="twitter:image" content="{{ context.base }}assets/social.png">{% endblock %}
+</head>
+<body class="{{ 'fixture-mode' if preview else '' }}">
+<a class="skip" href="#main">{{ 'انتقل إلى المحتوى' if lang == 'ar' else 'Skip to content' }}</a>
+{% if preview %}<div class="preview-warning" role="note">QUALIFICATION PREVIEW · TEST MATERIAL · NOT A PUBLICATION</div>{% endif %}
+<header class="masthead"><div class="shell masthead-inner">
+<a class="wordmark" href="{{ prefix or './' }}" aria-label="Cerebro home"><img src="{{ prefix }}assets/mark.svg" width="36" height="36" alt=""><span>cerebro<span class="period">.</span></span></a>
+<span class="brand-line">Thinking in public</span>
+<nav aria-label="Primary"><a href="{{ prefix or './' }}#index">Index</a><a href="{{ prefix }}scholarly/">Papers</a><a href="{{ site.author.url }}">Author <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+{% block content %}{% endblock %}
+<footer class="site-footer"><div class="shell foot-inner"><div><a class="wordmark foot-mark" href="{{ prefix or './' }}">cerebro<span class="period">.</span></a><p>Thinking in public.</p></div><div><a href="{{ site.author.url }}">About Khalid Saqr</a><a href="{{ site.author.orcid }}">ORCID <span aria-hidden="true">↗</span></a><a href="{{ prefix or './' }}#index">Publication index</a><a href="{{ prefix }}topics/">Subjects</a><a href="{{ prefix }}feed.xml">RSS</a><a href="{{ prefix }}knowledge-graph.jsonld">Knowledge graph</a><a href="{{ prefix }}publications.json">Publication records</a><a href="{{ prefix }}connections/">Connected research</a><a href="{{ prefix }}connections.json">Connection index (JSON)</a></div><p class="footer-note">{% if preview %}Test environment. No authorship or publication is asserted.{% else %}An independent intellectual publication.{% endif %}</p></div></footer>
+</body></html>

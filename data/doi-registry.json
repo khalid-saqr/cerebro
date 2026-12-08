@@ -1,0 +1,50 @@
+{
+  "10.1038/s41598-026-47474-x": {
+    "agency": "Crossref",
+    "doi": "10.1038/s41598-026-47474-x",
+    "title": "A transverse picoNewton force revealed in anisotropic Womersley flow",
+    "type": "journal-article",
+    "year": 2026,
+    "authors": [
+      {
+        "name": "Khalid M. Saqr",
+        "orcid": "0000-0002-3058-2705"
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1038/s41598-026-47474-x"
+  },
+  "10.5281/zenodo.3275625": {
+    "agency": "DataCite",
+    "doi": "10.5281/zenodo.3275625",
+    "title": "Pulse Wave Database (PWDB): A database of arterial pulse waves representative of healthy adults",
+    "type": "Dataset",
+    "year": 2019,
+    "authors": [
+      {
+        "name": "Charlton, Peter H",
+        "orcid": "0000-0003-3836-8655"
+      },
+      {
+        "name": "Harana, Jorge Mariscal",
+        "orcid": null
+      },
+      {
+        "name": "Vennin, Samuel",
+        "orcid": null
+      },
+      {
+        "name": "Li, Ye",
+        "orcid": null
+      },
+      {
+        "name": "Chowienczyk, Phil",
+        "orcid": null
+      },
+      {
+        "name": "Alastruey, Jordi",
+        "orcid": "0000-0003-3742-5259"
+      }
+    ],
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.3275625"
+  }
+}

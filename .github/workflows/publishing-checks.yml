@@ -1,0 +1,123 @@
+name: Cerebro qualification and production publishing
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cerebro-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install compiler and qualification dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes pandoc librsvg2-bin poppler-utils fonts-dejavu-core fonts-noto-core
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Confirm release configuration
+        run: python -c 'import json; assert json.load(open("site.json"))["release_enabled"] is True'
+      - name: Compiler tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Guard existing publication identities
+        env:
+          CEREBRO_RESOLVE_DOI: '1'
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BASE_SHA:articles" 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/cerebro-base"
+            git archive "$BASE_SHA" articles | tar -x -C "$RUNNER_TEMP/cerebro-base"
+            python -c 'import json,sys; from pathlib import Path; from engine.build import records,manifest; c=json.load(open("site.json")); Path(sys.argv[2]).write_text(json.dumps(manifest(records(Path(sys.argv[1]),c,False))))' "$RUNNER_TEMP/cerebro-base/articles" "$RUNNER_TEMP/cerebro-previous.json"
+            python engine/build.py --previous "$RUNNER_TEMP/cerebro-previous.json"
+          else
+            python engine/build.py
+          fi
+      - name: Build explicitly nonpublic qualification fixtures
+        run: python engine/build.py --source tests/fixtures --preview --out preview
+      - name: Inspect scholarly and semantic artifacts
+        run: python tests/check_semantic.py preview dist
+      - name: Real scientific-document stress test
+        run: python tests/check_real_source.py
+      - name: Real archive qualification
+        run: python tests/check_archive.py dist
+      - name: Article-level SEO qualification
+        run: python tests/check_seo.py dist
+      - name: Official Schema.org vocabulary and ranges
+        run: python tests/check_schema_vocabulary.py preview dist
+      - name: Browser qualification over HTTP
+        run: python tests/check_browser.py preview "$RUNNER_TEMP/cerebro-browser"
+      - name: Install pinned accessibility audit
+        run: npm install --no-save --package-lock=false axe-core@4.10.3
+      - name: Production and preview accessibility, performance and crawler gates
+        run: python tests/check_release.py dist preview "$RUNNER_TEMP/cerebro-release"
+      - name: Preserve qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-qualification-evidence
+          path: |
+            ${{ runner.temp }}/cerebro-browser
+            ${{ runner.temp }}/cerebro-release
+          if-no-files-found: ignore
+      - name: Preserve scholarly test PDFs and graph evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-semantic-evidence
+          path: |
+            dist/seo-qualification.json
+            preview/knowledge-graph.jsonld
+            preview/publications.json
+            preview/articles/*/article.pdf
+            preview/articles/*/article.jsonld
+            preview/articles/*/semantic-evidence.json
+            preview/articles/*/citation.bib
+            preview/articles/*/citation.ris
+            preview/articles/*/images/social.png
+            preview/sitemap.xml
+            preview/feed.xml
+      - name: Preserve reviewed publication build
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerebro-publication-build
+          path: dist/
+          include-hidden-files: true
+      - name: Upload exact qualified Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: qualify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Pages (repository must use GitHub Actions source)
+        uses: actions/configure-pages@v5
+      - name: Deploy qualified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cerebro-publication-build
+          path: reviewed
+      - name: Verify live artifact and host crawl policy
+        run: python tests/check_live.py reviewed
