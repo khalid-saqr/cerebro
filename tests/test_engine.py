@@ -61,7 +61,7 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(BuildError): self.render()
         self.assertEqual(old,treehash(self.out))
     def test_empty_production(self):
-        build(ROOT/'articles',self.out); self.assertEqual(json.loads((self.out/'manifest.json').read_text()),{}); self.assertNotIn('Editorial test fixture',(self.out/'index.html').read_text())
+        empty=self.root/'empty'; empty.mkdir(); build(empty,self.out); self.assertEqual(json.loads((self.out/'manifest.json').read_text()),{}); self.assertNotIn('Editorial test fixture',(self.out/'index.html').read_text())
     def test_image_and_alt_text(self):
         import base64
         p=self.source/'essay-test/figures'; p.mkdir(); (p/'dot.png').write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Wv1sAAAAASUVORK5CYII='))
