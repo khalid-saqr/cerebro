@@ -3,5 +3,5 @@
   "tagline": "Thinking in public",
   "base_url": "https://khalid-saqr.github.io/cerebro/",
   "author": {"name": "Khalid Saqr", "id": "https://khalid-saqr.github.io/#khalid-saqr", "url": "https://khalid-saqr.github.io/biography/", "orcid": "https://orcid.org/0000-0002-3058-2705"},
-  "release_enabled": false
+  "release_enabled": true
 }

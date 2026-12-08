@@ -1,0 +1,29 @@
+{
+  "state": "pending-live-verification-and-author-account-action",
+  "pairs": [
+    {
+      "original": "https://medium.com/p/ab95bb80127d",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/the-ai-mistake-i-see-smart-people-making/"
+    },
+    {
+      "original": "https://medium.com/p/2952d4ee6348",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/why-ai-is-making-us-worse-at-thinking/"
+    },
+    {
+      "original": "https://medium.com/p/75daee5115a7",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/ai-will-never-save-science-from-fraud/"
+    },
+    {
+      "original": "https://medium.com/p/838a13802326",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/science-without-scientists/"
+    },
+    {
+      "original": "https://medium.com/p/e11cbcee5146",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/science-in-the-crossfire/"
+    },
+    {
+      "original": "https://medium.com/p/74645f5330a7",
+      "preferred": "https://khalid-saqr.github.io/cerebro/articles/einsteins-make-terrible-edisons/"
+    }
+  ]
+}

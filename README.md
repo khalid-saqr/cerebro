@@ -2,7 +2,7 @@
 
 An independent intellectual publication by Khalid Saqr. Markdown is authoritative; the compiler creates static HTML and a deterministic publication manifest. No database, API account, CMS or JavaScript is required for reading.
 
-**Status:** Passes 1–2/3, review-only. No authored articles are included. The Pages release gate is closed; this repository does not deploy yet.
+**Status:** Pass 3 production workflow. Six archival essays are included. The live deployment is conditional on successful qualification and Pages administration setup.
 
 ## Publish an article
 
@@ -47,11 +47,11 @@ python engine/build.py --source tests/fixtures --preview --out preview
 python -m http.server 8000 --directory preview
 ```
 
-Visit `http://localhost:8000/` to view the labelled fixture preview. Production output is `dist/`; no fixture content is copied to it. Both build types currently emit `noindex, nofollow`; preview pages also omit canonical URLs. Production articles will become eligible for indexing only after Pass 3 explicitly enables release. Preview assets are static and can be opened offline; local visual qualification may use `tests/check_browser.py preview screenshots --inline` if navigation is restricted, but the CI check runs over HTTP. The builder is deterministic for identical sources and toolchain. It stages and validates output before replacing the previous local build. CI uploads artifacts only after checks pass; no Pages deployment job is present during Pass 1.
+Visit `http://localhost:8000/` to view the labelled fixture preview. Production output is `dist/`; no fixture content is copied to it. Preview pages emit `noindex, nofollow` and omit canonical URLs. Production pages emit indexable metadata; an empty scholarly directory is excluded from the sitemap and marked `noindex, follow`. Preview assets are static and can be opened offline; local visual qualification may use `tests/check_browser.py preview screenshots --inline` if navigation is restricted, but the CI check runs over HTTP. The builder is deterministic for identical sources and toolchain. It stages and validates output before replacing the previous local build. CI uploads the production artifact only after all qualification gates pass. Deployment runs only on main, never on PRs.
 
 ## Repository setup
 
-The independent repository is `khalid-saqr/cerebro`. The proposed Pages address is `https://khalid-saqr.github.io/cerebro/`. The `publishing-checks.yml` workflow runs on push/PR and creates build/evidence artifacts. Leave Pages deployment disabled until Pass 3. When release is authorised, configure Pages to use GitHub Actions and introduce the gated deployment workflow. The existing placeholder directory in the author's root website is reserved for separately authorised cleanup before release.
+The independent repository is `khalid-saqr/cerebro`. The proposed Pages address is `https://khalid-saqr.github.io/cerebro/`. The `publishing-checks.yml` workflow runs on push/PR and creates build/evidence artifacts. Set Settings → Pages → Build and deployment → Source to GitHub Actions once. Run the publishing workflow on main. Only a successful qualification can deploy, and the deploy job verifies the live bytes against the qualified artifact. The existing placeholder directory in the author's root website is reserved for separately authorised cleanup before release.
 
 ## Development passes
 
@@ -104,3 +104,5 @@ Cover bytes are part of edition identity, reused without cropping scientific inf
 ## Archival essays
 
 Six selected Medium essays are staged before release. Each uses the original exported timestamp and source hash in the `origin` metadata, a visible source attribution, and its own archival editorial identity. The selected original media URLs and captions are preserved; image binaries were not in the export and are not redistributed. Editorial formatting is adapted, not prose rewritten. The source URL in `isBasedOn` is provenance, distinct from search canonicalisation. Before opening the release gate, decide whether to make Cerebro the preferred indexed copy and coordinate Medium canonical settings accordingly. These articles are BlogPosting, not ScholarlyArticle. No private account history, unpublished drafts, or unselected posts were imported. Source statements and citations have not been independently comprehensively fact-checked.
+
+See [Production operations](PRODUCTION.md) for the release gates, Search Console monitoring, and canonical migration procedure.

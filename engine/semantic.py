@@ -308,7 +308,7 @@ def discovery(stage,config,articles,context,preview):
     # Until the release gate is opened, the prospective production sitemap is empty.
     entries=[]
     if preview or config["release_enabled"]:
-        entries=[(base,None),(base+"topics/",None),(base+"scholarly/",None),(base+"connections/",None)]+[(a["semantic_url"],a["modified"]) for a in articles]
+        entries=[(base,None),(base+"topics/",None),(base+"connections/",None)]+([(base+"scholarly/",None)] if preview or any(a["scholarly"] for a in articles) else [])+[(a["semantic_url"],a["modified"]) for a in articles]
     for u,d in entries:
         item=ET.SubElement(sm,"url"); ET.SubElement(item,"loc").text=u
         if d: ET.SubElement(item,"lastmod").text=d

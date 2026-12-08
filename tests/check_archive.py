@@ -30,7 +30,7 @@ for slug,(day,blob) in ids.items():
     html=(folder/"index.html").read_text()
     assert rec["origin"]["url"] in html and "FROM THE ARCHIVE" in html
     assert "citation_pdf_url" not in html and not (folder/"article.pdf").exists()
-    assert 'content="noindex, nofollow"' in html
+    assert 'content="index, follow, max-image-preview:large"' in html
 assert "https://www.amazon.com/dp/B0GCVNS4QR" in nodes and "https://www.amazon.com/dp/B0H3DWP3SP" in nodes
 assert "https://knowdyn.github.io/VascuQuest/#page-scientific-integrity" in nodes
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))

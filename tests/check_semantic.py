@@ -84,9 +84,11 @@ def validate(preview,dist):
     assert any(n["@id"]=="https://khalid-saqr.github.io/#khalid-saqr" and n["@type"]=="Person" for n in g["@graph"])
     assert not any("example.invalid" in n["@id"] for n in g["@graph"])
     assert all(not r["url"].endswith(("/essay-test/","/mathematics-test/","/working-paper-test/")) for r in prod["articles"])
-    assert not ET.parse(dist/"sitemap.xml").findall(".//{*}loc"),"Release sitemap must remain closed"
+    base="https://khalid-saqr.github.io/cerebro/"
+    assert {x.text for x in ET.parse(dist/"sitemap.xml").findall(".//{*}loc")}=={base,base+"topics/",base+"connections/",*(r["url"] for r in prod["articles"]),*([base+"scholarly/"] if any(r["pdf"] for r in prod["articles"]) else [])}
     for p in dist.rglob("index.html"):
-        m=metadata(p); assert m.meta["robots"]==["noindex, nofollow"]; assert len(m.links["canonical"])==1
+        m=metadata(p); expected="noindex, follow" if p==dist/"scholarly/index.html" and not any(r["pdf"] for r in prod["articles"]) else "index, follow, max-image-preview:large"
+        assert m.meta["robots"]==[expected]; assert len(m.links["canonical"])==1
         for graph in m.scripts: check_graph(graph)
     print(f"PASS: {len(manifest)} complete fixture publication packages; {len(nodes)} global semantic nodes; scholarly PDF text, metadata, citation exports, image dimensions, graph closure, discovery and release isolation")
 
