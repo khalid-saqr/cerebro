@@ -17,17 +17,18 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
 try:
-    from . import semantic as sem, enrichment as enrich, editorial
+    from . import semantic as sem, enrichment as enrich, editorial, manuscript
 except ImportError:
     import semantic as sem
     import enrichment as enrich
     import editorial
+    import manuscript
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 KINDS = {"essay", "fragment", "analysis", "scientific-inquiry", "working-paper", "technical-report", "preprint"}
 SCHOLARLY = {"working-paper", "technical-report", "preprint"}
-FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references", "doi", "cover", "origin"}
+FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references", "doi", "cover", "origin", "manuscript"}
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 class BuildError(ValueError): pass
@@ -171,6 +172,7 @@ def compile_body(body,meta,folder):
     # Pandoc creates inline style attributes on some table cells/columns. Strip only renderer-generated styles using its AST-independent output filter.
     html=pandoc(["--from=json","--to=html5","--mathml","--wrap=none","--no-highlight"],json.dumps(ast,ensure_ascii=False))
     html=re.sub(r' style="(?:text-align: (?:left|right|center);?|width: [0-9.]+%;?)"','',html)
+    if meta.get("manuscript"): html=manuscript.anchor_references(html,len(meta["references"]))
     SafeHTML().feed(html)
     plain=" ".join(inline_text([block]) for block in blocks)
     first=next((inline_text([b]) for b in blocks if b["t"] in {"Para","Plain"} and inline_text([b])),plain)
@@ -200,11 +202,14 @@ def records(source,config,preview=False):
         if not SLUG.fullmatch(slug) or path.is_symlink() or path.parent.is_symlink(): raise BuildError("Invalid or unsafe article directory: "+slug)
         meta,body,raw=parse(path)
         if meta["status"]!="published": continue
+        source_files=manuscript.load(meta,body,path.parent,sem.normalize_references,text) if meta.get("manuscript") else {}
+        if source_files and preview: raise BuildError("Authored manuscript packages cannot be used as synthetic preview fixtures")
         html,images,desc,minutes=compile_body(body,meta,path.parent)
         stable=str(uuid.uuid5(uuid.NAMESPACE_URL,config["base_url"]+"articles/"+slug+"/"))
         fingerprint=hashlib.sha256(raw)
         for p,b in sorted(images.items()): fingerprint.update(p.encode()+b"\0"+b)
-        result.append(dict(meta,slug=slug,id=stable,url=config["base_url"]+"articles/"+slug+"/",description=desc,html=Markup(html),images=images,minutes=minutes,fingerprint=fingerprint.hexdigest(),preview=preview,raw=raw))
+        for p,b in sorted(source_files.items()): fingerprint.update(p.encode()+b"\0"+b)
+        result.append(dict(meta,source_files=source_files,slug=slug,id=stable,url=config["base_url"]+"articles/"+slug+"/",description=desc,html=Markup(html),images=images,minutes=minutes,fingerprint=fingerprint.hexdigest(),preview=preview,raw=raw))
     return sorted(result,key=lambda r:(r["date"],r["slug"]),reverse=True)
 
 def manifest(records):
@@ -269,6 +274,9 @@ def build(source,out,preview=False,previous=None):
             if r.get("cover"): enrich.cover_images(r["images"][r["cover"]["file"]],folder,sem.RATIOS+[("social.png",1200,630)])
             else: sem.images(signature,folder)
             sem.exports(r,folder,preview)
+            for p,b in r["source_files"].items():
+                target=folder/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)
+            if r.get("manuscript"): manuscript.original_pdf(r,folder)
             for p,b in r["images"].items():
                 target=folder/p; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(b)
             write(folder/"index.html",env.get_template("article.html").render(**shared,a=r,title=r["seo_title"]+" | Cerebro",description=r["seo_description"],prefix="../../",canonical=r["url"],lang=r["language"],graph=r["graph"]))

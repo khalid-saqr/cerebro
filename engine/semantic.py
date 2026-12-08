@@ -144,6 +144,7 @@ def build_context(config,articles,preview):
             cited.append(r["text"]+(" "+r["url"] if "url" in r and r["url"] not in r["text"] else ""))
         work={"@id":a["entity_id"],"@type":"ScholarlyArticle" if a["scholarly"] else "BlogPosting","headline":a["title"],"name":a["title"],"description":a["seo_description"],"url":a["semantic_url"],"identifier":a["id"],"version":str(a["revision"]),"datePublished":a["date"],"dateModified":a["modified"],"inLanguage":a["language"],"author":ref(author["@id"]),"mainEntityOfPage":ref(a["semantic_url"]+"#page"),"isPartOf":ref(site_id),"image":a["image_urls"],"keywords":a["topics"],"about":[ref(terms[k]["@id"]) for k in a["topic_keys"]],"isAccessibleForFree":True,"genre":a["type"]}
         if a.get("abstract"): work["abstract"]=a["abstract"]
+        if a.get("manuscript"): work["genre"]="Opinion preprint"
         if a.get("origin") and not preview: work["isBasedOn"]=a["origin"]["url"]
         if cited: work["citation"]=cited+[ref(n["@id"]) for n in a["citation_nodes"]]
         if a["mentioned_nodes"]: work["mentions"]=[ref(n["@id"]) for n in a["mentioned_nodes"]]
@@ -228,6 +229,7 @@ def exports(a,folder,preview):
     record.update(url=a["semantic_url"],entity_id=a["entity_id"],author=a["author_name"],pdf=a["pdf_url"],preview=preview)
     if a["own_record"]: record["doi"]=a["doi"]
     if a.get("origin"): record["origin"]=a["origin"]
+    if a.get("manuscript"): record["manuscript"]=a["manuscript"] | {"original_pdf":a["semantic_url"]+"article-original.pdf","peer_review":"not asserted","bibliography_authority":"thebibliography in the original LaTeX; accompanying BibTeX file retained as supplied"}
     record["semantic_evidence"]="semantic-evidence.json"
     record["image_alt"]=a["image_alt"]
     record["seo"]={"title":a["seo_title"],"description":a["seo_description"],"reviewed":bool(a["editorial"]),"collection":a["editorial"].get("collection"),"artwork":a["editorial"].get("art")}

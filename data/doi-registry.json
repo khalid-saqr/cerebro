@@ -46,5 +46,157 @@
       }
     ],
     "source": "https://api.datacite.org/dois/10.5281/zenodo.3275625"
+  },
+  "10.1126/science.1056638": {
+    "agency": "Crossref",
+    "doi": "10.1126/science.1056638",
+    "title": "Asilomar Conference on Recombinant DNA Molecules",
+    "type": "journal-article",
+    "year": 1975,
+    "authors": [
+      {
+        "name": "Paul Berg",
+        "orcid": null
+      },
+      {
+        "name": "David Baltimore",
+        "orcid": null
+      },
+      {
+        "name": "Sydney Brenner",
+        "orcid": null
+      },
+      {
+        "name": "Richard O. Roblin",
+        "orcid": null
+      },
+      {
+        "name": "Maxine F. Singer",
+        "orcid": null
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1126/science.1056638"
+  },
+  "10.1016/0016-3287(93)90022-l": {
+    "agency": "Crossref",
+    "doi": "10.1016/0016-3287(93)90022-l",
+    "title": "Science for the post-normal age",
+    "type": "journal-article",
+    "year": 1993,
+    "authors": [
+      {
+        "name": "Silvio O. Funtowicz",
+        "orcid": null
+      },
+      {
+        "name": "Jerome R. Ravetz",
+        "orcid": null
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1016/0016-3287(93)90022-l"
+  },
+  "10.1007/bf01405730": {
+    "agency": "Crossref",
+    "doi": "10.1007/bf01405730",
+    "title": "Dilemmas in a general theory of planning",
+    "type": "journal-article",
+    "year": 1973,
+    "authors": [
+      {
+        "name": "Horst W. J. Rittel",
+        "orcid": null
+      },
+      {
+        "name": "Melvin M. Webber",
+        "orcid": null
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1007/bf01405730"
+  },
+  "10.18653/v1/2024.findings-emnlp.30": {
+    "agency": "Crossref",
+    "doi": "10.18653/v1/2024.findings-emnlp.30",
+    "title": "An Open-Source Data Contamination Report for Large Language Models",
+    "type": "proceedings-article",
+    "year": 2024,
+    "authors": [
+      {
+        "name": "Yucheng Li",
+        "orcid": null
+      },
+      {
+        "name": "Yunhao Guo",
+        "orcid": null
+      },
+      {
+        "name": "Frank Guerin",
+        "orcid": null
+      },
+      {
+        "name": "Chenghua Lin",
+        "orcid": null
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.18653/v1/2024.findings-emnlp.30"
+  },
+  "10.1038/s41586-024-07566-y": {
+    "agency": "Crossref",
+    "doi": "10.1038/s41586-024-07566-y",
+    "title": "AI models collapse when trained on recursively generated data",
+    "type": "journal-article",
+    "year": 2024,
+    "authors": [
+      {
+        "name": "Ilia Shumailov",
+        "orcid": null
+      },
+      {
+        "name": "Zakhar Shumaylov",
+        "orcid": null
+      },
+      {
+        "name": "Yiren Zhao",
+        "orcid": "0000-0002-3727-7463"
+      },
+      {
+        "name": "Nicolas Papernot",
+        "orcid": null
+      },
+      {
+        "name": "Ross Anderson",
+        "orcid": "0000-0001-8697-5682"
+      },
+      {
+        "name": "Yarin Gal",
+        "orcid": "0000-0002-2733-2078"
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1038/s41586-024-07566-y"
+  },
+  "10.1016/j.jbusvent.2025.106499": {
+    "agency": "Crossref",
+    "doi": "10.1016/j.jbusvent.2025.106499",
+    "title": "The expectations game: The contingent value of hype as a rhetorical strategy in resource mobilization processes among AI startups",
+    "type": "journal-article",
+    "year": 2025,
+    "authors": [
+      {
+        "name": "Judy Rady",
+        "orcid": null
+      },
+      {
+        "name": "David Townsend",
+        "orcid": null
+      },
+      {
+        "name": "Rick Hunt",
+        "orcid": null
+      },
+      {
+        "name": "Joseph Simpson",
+        "orcid": null
+      }
+    ],
+    "source": "https://api.crossref.org/works/10.1016/j.jbusvent.2025.106499"
   }
 }
