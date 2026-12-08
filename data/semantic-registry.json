@@ -225,6 +225,57 @@
           "url": "https://khalid-saqr.github.io/connections/scientific-paradigm-shifts/"
         }
       ]
+    },
+    {
+      "topics": [
+        "Kinetic Markets"
+      ],
+      "resources": [
+        {
+          "@id": "https://www.amazon.com/dp/B0GCVNS4QR",
+          "@type": "Book",
+          "name": "Kinetic Markets: Financial Mechanics of Liquidity, Volatility, and Risk",
+          "url": "https://www.amazon.com/dp/B0GCVNS4QR",
+          "author": {
+            "@id": "https://khalid-saqr.github.io/#khalid-saqr"
+          },
+          "isbn": "9798241480088"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Adjoint Thinking"
+      ],
+      "resources": [
+        {
+          "@id": "https://www.amazon.com/dp/B0H3DWP3SP",
+          "@type": "Book",
+          "name": "Adjoint Thinking: How to Think with Machines Without Losing Your Mind",
+          "url": "https://adjointthinking.com/book/",
+          "author": {
+            "@id": "https://khalid-saqr.github.io/#khalid-saqr"
+          },
+          "isbn": "9798199140843"
+        }
+      ]
+    },
+    {
+      "topics": [
+        "Knowledge capital"
+      ],
+      "resources": [
+        {
+          "@id": "https://www.amazon.com/dp/B0CMK5QNW5",
+          "@type": "Book",
+          "name": "Innovation Fast Forward: Mining Human Ingenuity for Knowledge Capital",
+          "url": "https://www.amazon.com/dp/B0CMK5QNW5",
+          "author": {
+            "@id": "https://khalid-saqr.github.io/#khalid-saqr"
+          },
+          "isbn": "9798853630239"
+        }
+      ]
     }
   ]
 }

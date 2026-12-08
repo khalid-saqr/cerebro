@@ -2,7 +2,7 @@
 """Cerebro Passes 1–2: deterministic, fail-closed static editorial compiler."""
 from __future__ import annotations
 import argparse
-from datetime import date
+from datetime import date, datetime
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 KINDS = {"essay", "fragment", "analysis", "scientific-inquiry", "working-paper", "technical-report", "preprint"}
 SCHOLARLY = {"working-paper", "technical-report", "preprint"}
-FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references", "doi", "cover"}
+FIELDS = {"title", "date", "modified", "revision", "type", "status", "description", "abstract", "topics", "language", "references", "doi", "cover", "origin"}
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 class BuildError(ValueError): pass
@@ -78,6 +78,21 @@ def parse(path):
         if field in meta: meta[field]=text(meta[field],field,300 if field=="description" else 3000)
     if meta["type"] in SCHOLARLY and meta["status"]=="published" and not meta.get("abstract"): raise BuildError("Published scholarly works require an author-written abstract")
     meta["references"] = sem.normalize_references(meta.get("references", []), text)
+    if "origin" in meta:
+        o=meta["origin"]
+        if not isinstance(o,dict) or not {"url","published_at","medium_id","sha256"} <= set(o) or set(o)-{"url","published_at","medium_id","sha256","media"}: raise BuildError("Invalid archival origin")
+        for k in ("url","published_at","medium_id","sha256"): o[k]=text(o[k],"origin "+k,1000)
+        u=urlsplit(o["url"])
+        if u.scheme!="https" or u.hostname!="medium.com" or not u.path.startswith("/@ksaqr/") or not u.path.endswith("-"+o["medium_id"]) or u.query or u.fragment: raise BuildError("Origin must be the exported author Medium URL")
+        if not re.fullmatch(r"[0-9a-f]{12}",o["medium_id"]) or not re.fullmatch(r"[0-9a-f]{64}",o["sha256"]): raise BuildError("Invalid archive identifier or SHA-256")
+        dt=datetime.fromisoformat(o["published_at"].replace("Z","+00:00"))
+        if dt.tzinfo is None or dt.date().isoformat()!=meta["date"]: raise BuildError("Archived publication date differs from original timestamp")
+        if meta["type"] in SCHOLARLY or "doi" in meta: raise BuildError("Medium archival reprints are editorial works")
+        media=o.get("media",[])
+        if not isinstance(media,list) or len(media)>50: raise BuildError("Invalid archive media")
+        for m in media:
+            if not isinstance(m,dict) or set(m)!={"url","caption"} or not isinstance(m["caption"],str): raise BuildError("Invalid archived media record")
+            sem.https_url(m["url"])
     if "doi" in meta: meta["doi"]=sem.doi(meta["doi"])
     if "cover" in meta:
         c=meta["cover"]

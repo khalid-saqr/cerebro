@@ -49,6 +49,8 @@ jobs:
         run: python tests/check_semantic.py preview dist
       - name: Real scientific-document stress test
         run: python tests/check_real_source.py
+      - name: Real archive qualification
+        run: python tests/check_archive.py dist
       - name: Official Schema.org vocabulary and ranges
         run: python tests/check_schema_vocabulary.py preview dist
       - name: Browser qualification over HTTP

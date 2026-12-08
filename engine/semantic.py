@@ -138,6 +138,7 @@ def build_context(config,articles,preview):
             cited.append(r["text"]+(" "+r["url"] if "url" in r and r["url"] not in r["text"] else ""))
         work={"@id":a["entity_id"],"@type":"ScholarlyArticle" if a["scholarly"] else "BlogPosting","headline":a["title"],"name":a["title"],"description":a["description"],"url":a["semantic_url"],"identifier":a["id"],"version":str(a["revision"]),"datePublished":a["date"],"dateModified":a["modified"],"inLanguage":a["language"],"author":ref(author["@id"]),"mainEntityOfPage":ref(a["semantic_url"]+"#page"),"isPartOf":ref(site_id),"image":a["image_urls"],"keywords":a["topics"],"about":[ref(terms[k]["@id"]) for k in a["topic_keys"]],"isAccessibleForFree":True,"genre":a["type"]}
         if a.get("abstract"): work["abstract"]=a["abstract"]
+        if a.get("origin") and not preview: work["isBasedOn"]=a["origin"]["url"]
         if cited: work["citation"]=cited+[ref(n["@id"]) for n in a["citation_nodes"]]
         if a["mentioned_nodes"]: work["mentions"]=[ref(n["@id"]) for n in a["mentioned_nodes"]]
         if a["own_record"]: work["sameAs"]="https://doi.org/"+a["doi"]
@@ -204,12 +205,14 @@ def exports(a,folder,preview):
     fields={"title":a["title"],"author":author,"year":a["date"][:4],"howpublished":"Cerebro — Thinking in public","url":a["semantic_url"],"note":f'{a["type"]}; revision {a["revision"]}; record {a["id"]}'}
     if a.get("abstract"): fields["abstract"]=a["abstract"]
     if a["own_record"]: fields["doi"]=a["doi"]
+    if a.get("origin"): fields["note"]+="; originally published on Medium "+a["origin"]["published_at"][:10]+"; "+a["origin"]["url"]
     bib="@misc{"+key+",\n"+",\n".join("  "+k+" = {"+bib_escape(str(v))+"}" for k,v in fields.items())+"\n}\n"
     write(folder/"citation.bib",bib)
     ris_type="RPRT" if a["type"] in {"working-paper","technical-report"} else "UNPB" if a["type"]=="preprint" else "GEN"
     fields=[("TY",ris_type),("TI",a["title"]),("AU",author),("PY",a["date"][:4]),("DA",a["date"].replace("-","/")),("PB","Cerebro — Thinking in public"),("UR",a["semantic_url"]),("ID",a["id"]),("LA",a["language"]),("N1",f'Revision {a["revision"]}; {a["type"]}')]
     if a.get("abstract"): fields.append(("AB",a["abstract"]))
     if a["own_record"]: fields.append(("DO",a["doi"]))
+    if a.get("origin"): fields.append(("N1","Original Medium publication: "+a["origin"]["url"]))
     fields.extend(("KW",t) for t in a["topics"])
     write(folder/"citation.ris","".join(f"{k}  - {v}\n" for k,v in fields)+"ER  - \n")
     # Preserve source bytes, including original line endings, without editorial modification.
@@ -218,6 +221,7 @@ def exports(a,folder,preview):
     record={k:a[k] for k in ("id","title","type","date","modified","revision","language","description","topics","fingerprint","references")}
     record.update(url=a["semantic_url"],entity_id=a["entity_id"],author=a["author_name"],pdf=a["pdf_url"],preview=preview)
     if a["own_record"]: record["doi"]=a["doi"]
+    if a.get("origin"): record["origin"]=a["origin"]
     record["semantic_evidence"]="semantic-evidence.json"
     record["image_alt"]=a["image_alt"]
     write(folder/"semantic-evidence.json",dump({"article":a["entity_id"],"relations":a["evidence"],"policy":"Literal mentions and declared topics are contextual; only author-declared references assert citations. Registry verification verifies identity, not evidentiary validity."}))
