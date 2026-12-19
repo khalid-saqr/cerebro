@@ -60,7 +60,7 @@ ax.set(xlim=(0,4.5),ylim=(0,100));ax.text(2.15,77,"C/C₀ = exp[(I − I₀)/a]"
 save(fig,"scaling-doctrine.png")
 
 fig,ax=axes("Biological intelligence vs. industrial computing",xlabel="Average power (GW)",sz=(8,3.8))
-ax.set_title("");fig.suptitle("Biological intelligence and industrial computing",fontsize=16,fontweight="bold",x=.02,ha="left")
+ax.set_title("",loc="left");fig.suptitle("Biological intelligence and industrial computing",fontsize=16,fontweight="bold",x=.02,ha="left")
 vals=np.array([P0,P2030,BRAIN])*1000
 labels=["Global data centres, 2025","Data centres, 2030 (projected)","All human brains (estimate)"]
 ax.barh(labels,vals,color=[BLUE,BLUE,TEAL],height=.5);ax.invert_yaxis()
