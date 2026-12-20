@@ -1,14 +1,16 @@
 ---
 title: "In thermodynamics we trust: Super Intelligence is Impossible"
 date: 2026-12-19
+modified: 2026-12-20
+revision: 2
 type: scientific-inquiry
 status: published
 language: en
 topics: [Artificial intelligence, Thermodynamics, Computational physics, AI scaling laws, Quantum computing, Energy, Climate physics, Information theory]
 description: "A quantitative analysis of the thermodynamic limits of AI scaling, comparing human intelligence, global computing, Earth's energy budget and quantum information erasure."
 cover:
-  file: figures/cover.webp
-  alt: "Conceptual illustration of classical and quantum computation within Earth's finite radiative energy balance."
+  file: figures/scaling-ceiling.webp
+  alt: "Hypothetical two-year power doubling from 55.4 GW in 2025 reaches 3.63 TW in 12 years, 510 TW in 26 years (1 W/m² if net additional planetary heat), and Earth’s absorbed solar power of 121,500 TW in 42 years."
 references:
   - text: "Kaplan, J., et al. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361."
     url: "https://arxiv.org/abs/2001.08361"

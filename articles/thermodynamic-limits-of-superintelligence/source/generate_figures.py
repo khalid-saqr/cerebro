@@ -1,4 +1,4 @@
-"""Regenerate all original scientific figures and conceptual cover.
+"""Regenerate all original scientific figures.
 Python 3, Matplotlib 3.10, NumPy, Pillow; no external data or network required.
 All powers in TW unless otherwise stated. Benchmarks use the cited source values
 and explicitly rounded reference values in article.md.
@@ -131,21 +131,3 @@ arrow(ax,(.50,.73),(.50,.59),BLUE);ax.text(.53,.66,"Q_c",color=BLUE,va="center")
 arrow(ax,(.03,.495),(.28,.495),MUT);ax.text(.055,.54,"Work input",color=MUT,fontsize=11)
 arrow(ax,(.50,.40),(.50,.28),RED);ax.text(.53,.34,"Q_h",color=RED,va="center")
 save(fig,"quantum-heat-rejection.png")
-
-# Original conceptual cover: finite planet, computation and radiative balance.
-# No quantitative measurements are encoded in this artwork.
-fig,ax=plt.subplots(figsize=(10,5.25));fig.patch.set_facecolor("#14252e")
-ax.set_facecolor("#14252e");ax.set_xlim(-1.9,1.9);ax.set_ylim(-1,1);ax.axis("off");fig.subplots_adjust(0,0,1,1)
-for r in np.linspace(.64,.91,10):
-    ax.add_patch(Circle((0,0),r,fill=False,edgecolor="#c3a570",alpha=.14,lw=.6))
-ax.add_patch(Circle((0,0),.60,facecolor="#213e4a",edgecolor="#d7bc86",lw=1.3))
-for v in np.linspace(-.5,.5,13):
-    length=np.sqrt(.59**2-v**2)
-    ax.plot([-length,length],[v,v],color="#8abbc3",lw=.55,alpha=.55)
-    ax.plot([v,v],[-length,length],color="#8abbc3",lw=.55,alpha=.55)
-for side in [-1,1]:
-    for i in range(9):
-        yy=(i-4)*.11;xx=side*(.60+(.12*i% .27))
-        ax.plot([xx,side*1.35,side*1.58],[yy,yy,yy+(.08 if i%2 else -.08)],color="#d7bc86",lw=.6,alpha=.65)
-        ax.scatter(side*1.58,yy+(.08 if i%2 else -.08),s=7,color="#d7bc86")
-fig.savefig(OUT/"cover.webp",dpi=160,facecolor="#14252e",pil_kwargs={"quality":90,"method":6});plt.close(fig)
