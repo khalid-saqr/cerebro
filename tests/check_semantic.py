@@ -62,8 +62,9 @@ def validate(preview,dist):
             assert m.meta["citation_pdf_url"]==[record["pdf"]]
             pdf=folder/"article.pdf"; assert 1000 < pdf.stat().st_size <= 5_000_000
             txt=subprocess.check_output(["pdftotext",str(pdf),"-"],text=True); normalized=" ".join(txt.split())
-            for required in [record["title"],"Editorial test fixture","Abstract","Results","References supplied by the author","QUALIFICATION FIXTURE"]:
+            for required in [record["title"],"Editorial test fixture","Abstract","Results","References","QUALIFICATION FIXTURE"]:
                 assert required in normalized,(required,normalized[:500])
+            assert "References supplied by the author" not in normalized
             assert "0000-0002-3058-2705" not in txt
             info=subprocess.check_output(["pdfinfo",str(pdf)],text=True)
             assert re.search(r"Tagged:\s+yes",info),info
@@ -90,6 +91,12 @@ def validate(preview,dist):
         m=metadata(p); expected="noindex, follow" if p==dist/"scholarly/index.html" and not any(r["pdf"] for r in prod["articles"]) else "index, follow, max-image-preview:large"
         assert m.meta["robots"]==[expected]; assert len(m.links["canonical"])==1
         for graph in m.scripts: check_graph(graph)
+    for p in (dist/"articles").glob("*/index.html"):
+        html=p.read_text()
+        for label in ("References supplied by the author", "AUTHOR-SUPPLIED COVER", "EDITORIAL SIGNATURE", "REVISION "):
+            assert label not in html, (p, label)
+        if 'id="reference-heading"' in html:
+            assert '<h2 id="reference-heading">References</h2>' in html, p
     print(f"PASS: {len(manifest)} complete fixture publication packages; {len(nodes)} global semantic nodes; scholarly PDF text, metadata, citation exports, image dimensions, graph closure, discovery and release isolation")
 
 if __name__=="__main__": validate(Path(sys.argv[1]),Path(sys.argv[2]))
