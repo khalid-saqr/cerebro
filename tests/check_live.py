@@ -87,13 +87,25 @@ def main(root):
             raise
         rp.parse(["User-agent: *", "Allow: /"])
 
+    # The wildcard policy also covers future crawler names. Test representative
+    # search, AI retrieval, archival and social crawlers without impersonating them.
+    agents=("Googlebot", "Googlebot-Image", "bingbot", "DuckDuckBot", "YandexBot",
+            "Baiduspider", "Applebot", "Slurp", "PetalBot", "SeznamBot", "NaverBot",
+            "OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User",
+            "ClaudeBot", "PerplexityBot", "Perplexity-User", "Amazonbot", "CCBot",
+            "Bytespider", "GoogleOther", "FacebookExternalHit", "*")
+    assert rp.default_entry is not None, "Host robots must have a wildcard group"
+    for agent in agents:
+        for rel in ("", "sitemap.xml", "sitemap-images.xml", "feed.xml", "llms.txt",
+                    "publications.json", "knowledge-graph.jsonld", "assets/editorial.css"):
+            assert rp.can_fetch(agent, BASE+rel), (agent, rel)
     catalog = json.loads((root / "publications.json").read_text())["articles"]
     for a in catalog:
-        for agent in ("Googlebot", "bingbot", "*"):
-            assert rp.can_fetch(agent, a["url"]), (agent, a["url"])
-        assert rp.can_fetch("Googlebot", a["url"] + "article.jsonld")
-        if a["pdf"]:
-            assert rp.can_fetch("Googlebot", a["pdf"])
+        for agent in agents:
+            for rel in ("", "article.jsonld", "article.md", "record.json"):
+                assert rp.can_fetch(agent, a["url"]+rel), (agent, a["url"]+rel)
+            if a["pdf"]:
+                assert rp.can_fetch(agent, a["pdf"]), (agent, a["pdf"])
     print(f"PASS: {len(catalog)} live article packages; {count} deployed files match exact qualified bytes; host robots allows crawling (basic RobotFileParser check).")
 
 

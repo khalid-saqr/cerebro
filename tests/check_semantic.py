@@ -87,6 +87,31 @@ def validate(preview,dist):
     assert all(not r["url"].endswith(("/essay-test/","/mathematics-test/","/working-paper-test/")) for r in prod["articles"])
     base="https://khalid-saqr.github.io/cerebro/"
     assert {x.text for x in ET.parse(dist/"sitemap.xml").findall(".//{*}loc")}=={base,base+"topics/",base+"connections/",*(r["url"] for r in prod["articles"]),*([base+"scholarly/"] if any(r["pdf"] for r in prod["articles"]) else [])}
+    # Discovery surfaces must reference existing public assets, never preview fixtures.
+    ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9","i":"http://www.google.com/schemas/sitemap-image/1.1"}
+    assert not ET.parse(preview/"sitemap-images.xml").findall("s:url",ns)
+    assert "example.invalid" not in (preview/"llms.txt").read_text()
+    images=ET.parse(dist/"sitemap-images.xml").findall("s:url",ns)
+    assert {n.findtext("s:loc",namespaces=ns) for n in images}=={r["url"] for r in prod["articles"]}
+    from urllib.parse import unquote
+    for entry in images:
+        article=entry.findtext("s:loc",namespaces=ns)
+        locations=entry.findall("i:image/i:loc",ns)
+        assert locations and len(locations)==len({n.text for n in locations})
+        for n in locations:
+            assert n.text.startswith(article) and (dist/unquote(n.text[len(base):])).is_file()
+    guide=(dist/"llms.txt").read_text()
+    robots=(dist/"robots.txt").read_text()
+    assert "User-agent: *\\nAllow: /" in robots
+    assert base+"sitemap-images.xml" in robots and base+"sitemap.xml" in robots
+    for r in prod["articles"]:
+        for rel in ("","article.md","article.jsonld","record.json"):
+            assert r["url"]+rel in guide
+        if r["pdf"]:
+            assert r["pdf"] in guide
+    rss=ET.parse(dist/"feed.xml")
+    links=rss.findall(".//{http://www.w3.org/2005/Atom}link")
+    assert {(n.get("rel"),n.get("href")) for n in links}=={("self",base+"feed.xml"),("hub","https://pubsubhubbub.appspot.com/")}
     for p in dist.rglob("index.html"):
         m=metadata(p); expected="noindex, follow" if p==dist/"scholarly/index.html" and not any(r["pdf"] for r in prod["articles"]) else "index, follow, max-image-preview:large"
         assert m.meta["robots"]==[expected]; assert len(m.links["canonical"])==1

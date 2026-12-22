@@ -19,7 +19,7 @@ from pathlib import Path
 import re
 import subprocess
 import unicodedata
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 try:
@@ -299,6 +299,12 @@ def discovery(stage,config,articles,context,preview):
     # RSS is a concise article discovery feed; no synthetic authorship.
     rss=ET.Element("rss",version="2.0"); chan=ET.SubElement(rss,"channel")
     for k,v in {"title":"Cerebro — Thinking in public"+(" (test preview)" if preview else ""),"link":base,"description":"Independent intellectual publication."}.items(): ET.SubElement(chan,k).text=v
+    if articles:
+        ET.SubElement(chan,"lastBuildDate").text=rss_date(max(a["modified"] for a in articles))
+    if not preview and config["release_enabled"]:
+        ET.register_namespace("atom","http://www.w3.org/2005/Atom")
+        ET.SubElement(chan,"{http://www.w3.org/2005/Atom}link",rel="self",type="application/rss+xml",href=base+"feed.xml")
+        ET.SubElement(chan,"{http://www.w3.org/2005/Atom}link",rel="hub",href="https://pubsubhubbub.appspot.com/")
     for a in articles:
         item=ET.SubElement(chan,"item")
         for k,v in {"title":a["title"],"link":a["semantic_url"],"description":a["description"],"pubDate":rss_date(a["date"])}.items(): ET.SubElement(item,k).text=v
@@ -315,8 +321,35 @@ def discovery(stage,config,articles,context,preview):
         item=ET.SubElement(sm,"url"); ET.SubElement(item,"loc").text=u
         if d: ET.SubElement(item,"lastmod").text=d
     write(stage/"sitemap.xml",ET.tostring(sm,encoding="unicode",xml_declaration=True)+"\n")
+    # Separate image sitemap: canonical article URLs and actual local images only.
+    image_ns="http://www.google.com/schemas/sitemap-image/1.1"
+    ET.register_namespace("image",image_ns)
+    ims=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    if not preview and config["release_enabled"]:
+        for a in articles:
+            item=ET.SubElement(ims,"url")
+            ET.SubElement(item,"loc").text=a["semantic_url"]
+            paths=sorted(a["images"]) if a["images"] else ["signature.svg"]
+            for path in paths:
+                assert (stage/"articles"/a["slug"]/path).is_file(), path
+                image=ET.SubElement(item,"{"+image_ns+"}image")
+                ET.SubElement(image,"{"+image_ns+"}loc").text=a["semantic_url"]+quote(path,safe="/")
+    write(stage/"sitemap-images.xml",ET.tostring(ims,encoding="unicode",xml_declaration=True)+"\n")
     # At a project Pages path, this file is informational; host-root robots governs crawling.
-    write(stage/"robots.txt","User-agent: *\nAllow: /\n"+("Sitemap: "+base+"sitemap.xml\n" if not preview and config["release_enabled"] else "# Release gate closed; noindex is served in HTML.\n"))
-    lines=["# Cerebro — Thinking in public","","Qualification preview; no authored publications." if preview else "An independent intellectual publication by "+context["author"]["name"]+".","", "- Publication index: "+base,"- Scholarly publications: "+base+"scholarly/","- Knowledge graph: "+base+"knowledge-graph.jsonld","- Connected research: "+base+"connections/","- Publication records: "+base+"publications.json","- RSS: "+base+"feed.xml","","## Articles"]
-    for a in articles: lines.append("- ["+a["title"]+"]("+a["semantic_url"]+"): "+a["description"])
+    enabled=not preview and config["release_enabled"]
+    write(stage/"robots.txt",("User-agent: *\nAllow: /\nSitemap: "+base+"sitemap.xml\nSitemap: "+base+"sitemap-images.xml\n") if enabled else "User-agent: *\nDisallow: /\n# Nonpublic build.\n")
+    if not enabled:
+        write(stage/"llms.txt","# Cerebro — nonpublic build\n\nNo public articles advertised.\n")
+        return
+    lines=["# Cerebro — Thinking in public","","> Independent intellectual publication by "+context["author"]["name"]+"; essays, scientific inquiries and scholarly manuscripts. The canonical HTML pages are the authoritative reading versions. The publication records identify editions and sources; no peer review is implied.","","## Discovery",
+           "- [Publication index]("+base+")","- [Subject index]("+base+"topics/)",
+           "- [Scholarly publications]("+base+"scholarly/)","- [Author and ORCID]("+config["author"]["url"]+")",
+           "- [Knowledge graph]("+base+"knowledge-graph.jsonld)","- [Connected research]("+base+"connections/)",
+           "- [Publication records]("+base+"publications.json)","- [RSS]("+base+"feed.xml)",
+           "- [Canonical HTML sitemap]("+base+"sitemap.xml)","- [Image sitemap]("+base+"sitemap-images.xml)","","## Articles"]
+    for a in articles:
+        lines.append("- ["+a["title"]+"]("+a["semantic_url"]+"): "+a["description"])
+        lines.append("  - [Original Markdown]("+a["semantic_url"]+"article.md) · [Article JSON-LD]("+a["semantic_url"]+"article.jsonld) · [Edition record]("+a["semantic_url"]+"record.json)")
+        if a["pdf_url"]:
+            lines.append("  - [Scholarly PDF]("+a["pdf_url"]+")")
     write(stage/"llms.txt","\n".join(lines)+"\n")
