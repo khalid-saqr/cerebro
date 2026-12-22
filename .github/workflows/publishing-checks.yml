@@ -112,6 +112,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Configure Pages (repository must use GitHub Actions source)
         uses: actions/configure-pages@v5
       - name: Deploy qualified artifact
@@ -123,3 +125,14 @@ jobs:
           path: reviewed
       - name: Verify live artifact and host crawl policy
         run: python tests/check_live.py reviewed
+
+      - name: Notify IndexNow of changed canonical URLs
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python tools/notify_discovery.py indexnow reviewed --before "$BEFORE"
+      - name: Notify WebSub of the public feed update
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python tools/notify_discovery.py websub reviewed --before "$BEFORE"

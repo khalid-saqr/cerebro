@@ -14,3 +14,13 @@ Use the existing verified root URL-prefix property, or add the Cerebro prefix pr
 
 The six original Medium stories remain the historic origin. After live verification, the author may set the preferred canonical URL in Medium's story More settings > Advanced settings > Customize canonical link; do not change original dates or claim the Cerebro copies were historically published there. Review the canonical map before updating. Medium's account controls require author access. No automatic write to Medium.
 
+
+## Search and AI discovery
+
+Production emits the canonical HTML sitemap, a separate image sitemap, RSS with WebSub self/hub links, and a machine-readable reading guide linking each published article's canonical HTML, exact Markdown, JSON-LD, edition record and scholarly PDF when present. These are complementary public discovery surfaces, not duplicate editorial articles. Nonpublic builds do not advertise a production corpus. Project-path robots.txt is informational; the authoritative host-root policy remains open for all user agents and advertises both Cerebro sitemaps.
+
+After the full Pages qualification and byte-for-byte live verification, the deploy workflow notifies IndexNow (using the existing public host verification file) and the WebSub hub. Article changes notify the affected canonical pages and index directories; site-wide compiler/template/data/asset changes notify the entire canonical sitemap. Manual workflow dispatch can notify the entire sitemap. A stale or different live sitemap suppresses notifications. Notification failures are recorded separately and do not reverse an otherwise successful deployment. HTTP receipt does not prove crawling, inclusion or ranking.
+
+The root website's existing authorized Search Console workflow can submit the Cerebro sitemaps without copying credentials into this repository. If credentials are absent, use the verified root URL-prefix property to submit the URLs through Search Console. Other engines with separate webmaster portals may require account verification or manual submission. Do not use deprecated unauthenticated sitemap pings or Google's restricted Indexing API for ordinary editorial pages.
+
+The live check tests the wildcard robots policy plus representative search, AI, archival and social crawler names and their access to the machine-readable resources. This is a policy check, not an impersonation of crawlers or evidence that any crawler visited. Discovery permission does not grant copyright licences or guarantee use in model training, answers, search rankings or citations. Monitor actual index coverage and referrals privately.
